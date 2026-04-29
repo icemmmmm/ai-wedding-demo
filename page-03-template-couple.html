@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>爱影AI · 情侣模板列表</title><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,'PingFang SC','Hiragino Sans GB',sans-serif;background:#E8E0D8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px;gap:40px}
+.phone{width:390px;height:844px;background:#FAF7F4;border-radius:54px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(180,160,130,.25),0 0 0 10px #2A1F18,0 0 0 12px #3C2E25,0 30px 80px rgba(60,30,20,.35),0 10px 30px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.12);flex-shrink:0}
+.page-label{color:#6B5A4E;font-size:13px;letter-spacing:2px;font-weight:500;text-transform:uppercase;margin-bottom:12px;text-align:center;opacity:.8}
+.status-bar{height:54px;padding:14px 28px 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10}
+.status-time{font-size:15px;font-weight:600;color:#2C1F18}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:36px;background:#2A1F18;border-radius:0 0 22px 22px}
+.status-icons{display:flex;gap:6px;align-items:center}
+.status-icons svg{width:16px;height:16px;fill:#2C1F18}
+.scroll-area{height:calc(844px - 54px - 70px);overflow-y:auto;scrollbar-width:none}
+.scroll-area::-webkit-scrollbar{display:none}
+.nav-bar{padding:14px 24px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(210,190,160,.2)}
+.back-btn{color:#9A7A5A;font-size:20px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer}
+.back-btn:hover{background:rgba(200,169,106,.1)}
+.page-title{font-size:18px;font-weight:800;color:#1E1410;letter-spacing:.5px}
+
+/* 三点切换 */
+.mode-switcher{position:relative;display:inline-block}
+.mode-tag{background:linear-gradient(135deg,#C8A96A,#E8C98A);color:#2C1F18;font-size:11px;font-weight:700;padding:4px 12px;border-radius:12px;letter-spacing:.5px;cursor:pointer;display:flex;align-items:center;gap:4px}
+.mode-tag:hover{background:linear-gradient(135deg,#B89960,#D8B970)}
+.mode-dropdown{position:absolute;top:calc(100% + 6px);right:0;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,.15);padding:6px;min-width:150px;z-index:100;display:none;border:1px solid rgba(200,169,106,.2)}
+.mode-dropdown.show{display:block}
+.mode-dropdown-item{padding:10px 14px;border-radius:8px;font-size:13px;font-weight:500;color:#6B5A4E;cursor:pointer;display:flex;align-items:center;gap:8px;transition:all .15s}
+.mode-dropdown-item:hover{background:rgba(200,169,106,.1);color:#1E1410}
+.mode-dropdown-item.active{background:linear-gradient(135deg,#C8A96A,#E8C98A);color:#2C1F18;font-weight:600}
+.mode-dropdown-item .check-icon{width:16px;height:16px;border-radius:50%;border:2px solid currentColor;display:flex;align-items:center;justify-content:center;font-size:10px}
+.mode-dropdown-item.active .check-icon{border-color:#2C1F18;background:#2C1F18;color:#fff}
+
+.tags-scroll{padding:12px 24px 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tags-scroll::-webkit-scrollbar{display:none}
+.tag{padding:6px 18px;border-radius:22px;font-size:13px;font-weight:500;white-space:nowrap;cursor:pointer}
+.tag.active{background:linear-gradient(135deg,#C8A96A,#E8C98A);color:#fff;box-shadow:0 2px 8px rgba(200,169,106,.35)}
+.tag.inactive{background:#F0EAE4;color:#8A6A4A;border:1px solid rgba(200,170,130,.25)}
+.tpl-list{padding:0 24px;display:flex;flex-direction:column;gap:12px;padding-bottom:20px}
+.tpl-row{display:flex;gap:0;border-radius:18px;overflow:hidden;cursor:pointer;transition:box-shadow .2s}
+.tpl-row.selected{box-shadow:0 3px 20px rgba(200,169,106,.22);border:1.5px solid #C8A96A;background:#fff}
+.tpl-row.unselected{box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid rgba(200,180,150,.35);background:#fff}
+.tpl-thumb{width:130px;height:160px;flex-shrink:0;position:relative;overflow:hidden}
+.tpl-thumb.selected::after{content:'';position:absolute;inset:0;background:rgba(200,169,106,.1)}
+.tpl-check{position:absolute;top:8px;right:8px;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#C8A96A,#E8C98A);display:flex;align-items:center;justify-content:center;z-index:2}
+.tpl-check-icon{color:#2C1F18;font-size:12px;font-weight:900}
+.tpl-body{flex:1;padding:14px;display:flex;flex-direction:column;justify-content:space-between}
+.tpl-top{}
+.tpl-name{font-size:15px;font-weight:800;color:#1E1410;margin-bottom:2px;display:flex;align-items:center;gap:6px}
+.badge{display:inline-block;background:linear-gradient(135deg,#C8A96A,#E8C98A);color:#2C1F18;font-size:9px;font-weight:700;padding:2px 7px;border-radius:5px;letter-spacing:.5px;vertical-align:middle}
+.tpl-en{font-size:11px;color:#B8A898;margin-bottom:8px;letter-spacing:.5px}
+.tpl-tags{display:flex;gap:5px;flex-wrap:wrap}
+.tpl-tag{background:#F5EFE8;border-radius:6px;padding:3px 8px;font-size:10px;color:#8A6A4A}
+.tpl-bottom{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.tpl-time{display:flex;align-items:center;gap:4px}
+.tpl-dot{width:5px;height:5px;border-radius:50%;background:#C8A96A}
+.tpl-sec{font-size:11px;color:#C8A96A;font-weight:600}
+.tpl-btn{border-radius:16px;padding:7px 16px;font-size:12px;font-weight:700;letter-spacing:.5px}
+.tpl-btn.selected{background:linear-gradient(135deg,#C8A96A,#E8C98A);color:#2C1F18}
+.tpl-btn.unselected{border:1px solid rgba(200,169,106,.4);color:#9A7A5A;background:#F5EFE8}
+.bottom-bar{position:absolute;bottom:0;left:0;right:0;padding:10px 24px 28px;background:rgba(250,247,244,.97);backdrop-filter:blur(20px);border-top:1px solid rgba(210,190,160,.3);display:flex;align-items:center;gap:14px}
+.bottom-summary{flex:1}
+.summary-text{font-size:12px;color:#6B5A4E;margin-bottom:2px}
+.summary-name{font-size:14px;font-weight:800;color:#1E1410}
+.bottom-btn{flex-shrink:0;height:46px;padding:0 28px;border-radius:23px;background:linear-gradient(135deg,#2C2018,#6A4A30,#9A7050);color:#FAF2E8;font-size:14px;font-weight:700;display:flex;align-items:center;gap:6px;letter-spacing:.5px;box-shadow:0 6px 20px rgba(44,32,24,.25);position:relative;overflow:hidden;border:none;cursor:pointer}
+.bottom-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,106,.9),rgba(232,201,138,1),rgba(200,169,106,.9),transparent)}
+.tab-bar{height:70px;padding:6px 0 20px;display:flex;align-items:flex-start;justify-content:space-around;background:rgba(250,247,244,.96);backdrop-filter:blur(20px);border-top:1px solid rgba(210,190,160,.3);position:absolute;bottom:0;left:0;right:0;z-index:20}
+.tab-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 14px;border-radius:12px;position:relative}
+.tab-item.active{background:rgba(200,169,106,.12)}
+.tab-icon{font-size:20px;line-height:1}
+.tab-label{font-size:10px;font-weight:500;color:#B8A898;letter-spacing:.5px}
+.tab-item.active .tab-label{color:#C8A96A;font-weight:700}
+</style></head><body>
+
+<div class="page-label">情侣模板列表页 · 选择模板</div>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="notch"></div>
+    <div class="status-icons">
+      <svg viewBox="0 0 16 16"><rect x="0" y="10" width="2.5" height="6" rx=".5"/><rect x="4" y="7" width="2.5" height="9" rx=".5"/><rect x="8" y="4" width="2.5" height="12" rx=".5"/><rect x="12" y="1" width="2.5" height="15" rx=".5"/></svg>
+      <svg viewBox="0 0 16 16"><path d="M8 12a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a5.5 5.5 0 0 1 4.2 1.9l-1.4 1.4A3.5 3.5 0 0 0 8 10a3.5 3.5 0 0 0-2.8 1.3L3.8 9.9A5.5 5.5 0 0 1 8 8zm0-4a9.5 9.5 0 0 1 7.2 3.3L13.8 8.7A7.5 7.5 0 0 0 8 6a7.5 7.5 0 0 0-5.8 2.7L.8 7.3A9.5 9.5 0 0 1 8 4z"/></svg>
+      <svg viewBox="0 0 22 12"><rect x="0" y="1" width="18" height="10" rx="2" stroke="#2C1F18" stroke-width="1.2" fill="none"/><rect x="19" y="4" width="2" height="4" rx="1" fill="#2C1F18"/><rect x="1.5" y="2.5" width="13" height="7" rx="1" fill="#2C1F18"/></svg>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <div class="back-btn" onclick="location.href='page-01-home-couple.html'">←</div>
+    <div class="page-title">选择模板</div>
+    <div class="mode-switcher">
+      <div class="mode-tag" onclick="toggleModeDropdown()">情侣套餐 ▾</div>
+      <div class="mode-dropdown" id="modeDropdown">
+        <div class="mode-dropdown-item active" onclick="switchMode('couple')">
+          <span class="check-icon">✓</span>情侣套餐
+        </div>
+        <div class="mode-dropdown-item" onclick="switchMode('personal')">
+          <span class="check-icon"></span>个人写真套餐
+        </div>
+        <div class="mode-dropdown-item" onclick="switchMode('package')">
+          <span class="check-icon"></span>场景套餐
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+    <div class="tags-scroll">
+      <div class="tag active" id="tag-0" onclick="selectTag(0)">全部</div>
+      <div class="tag inactive" id="tag-1" onclick="selectTag(1)">韩式唯美</div>
+      <div class="tag inactive" id="tag-2" onclick="selectTag(2)">中式古典</div>
+      <div class="tag inactive" id="tag-3" onclick="selectTag(3)">海景浪漫</div>
+      <div class="tag inactive" id="tag-4" onclick="selectTag(4)">森系自然</div>
+      <div class="tag inactive" id="tag-5" onclick="selectTag(5)">复古街拍</div>
+    </div>
+
+    <div class="tpl-list">
+      <!-- 韩式唯美 -->
+      <div class="tpl-row selected" id="tpl-0" onclick="selectTpl(0,'韩式唯美')">
+        <div class="tpl-thumb selected" style="background:linear-gradient(160deg,#EDE5D8,#D4C4B0)">
+          <svg width="130" height="160" viewBox="0 0 130 160" style="position:absolute;bottom:0;left:0">
+            <ellipse cx="65" cy="155" rx="34" ry="7" fill="rgba(180,160,140,0.2)"/>
+            <ellipse cx="52" cy="55" rx="8" ry="8" fill="#9A8878"/>
+            <path d="M44 70 Q52 64 60 70 L64 120 Q56 128 48 120 Z" fill="#B8A090"/>
+            <path d="M40 105 Q52 99 64 105 L68 155 Q52 162 36 155 Z" fill="#D4C0B0" opacity="0.9"/>
+            <ellipse cx="78" cy="53" rx="7" ry="8" fill="#8A7868"/>
+            <path d="M71 67 Q78 61 85 67 L86 112 Q78 119 70 112 Z" fill="#9A8878"/>
+            <path d="M66 110 Q78 104 88 110 L90 152 Q78 158 66 152 Z" fill="#C0AE9C" opacity="0.9"/>
+            <circle cx="57" cy="92" r="7" fill="#E8C0C8" opacity="0.7"/>
+            <circle cx="61" cy="87" r="5" fill="#F0D0D8" opacity="0.7"/>
+            <text x="65" y="22" text-anchor="middle" font-size="8" font-family="Georgia" fill="#C8A96A" letter-spacing="2" opacity="0.9">KOREAN</text>
+          </svg>
+          <div class="tpl-check"><span class="tpl-check-icon">✓</span></div>
+        </div>
+        <div class="tpl-body">
+          <div class="tpl-top">
+            <div class="tpl-name">韩式唯美 <span class="badge">热门</span></div>
+            <div class="tpl-en">KOREAN WEDDING STYLE</div>
+            <div class="tpl-tags">
+              <span class="tpl-tag">唯美</span><span class="tpl-tag">韩式</span><span class="tpl-tag">室内</span>
+            </div>
+          </div>
+          <div class="tpl-bottom">
+            <div class="tpl-time"><span class="tpl-dot"></span><span class="tpl-sec">约3分钟</span></div>
+            <div class="tpl-btn selected">已选择</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中式古典 -->
+      <div class="tpl-row unselected" id="tpl-1" onclick="selectTpl(1,'中式古典')">
+        <div class="tpl-thumb" style="background:linear-gradient(160deg,#F0E6D8,#C8A880)">
+          <svg width="130" height="160" viewBox="0 0 130 160" style="position:absolute;bottom:0;left:0">
+            <ellipse cx="65" cy="155" rx="34" ry="7" fill="rgba(180,140,90,0.2)"/>
+            <ellipse cx="50" cy="52" rx="8" ry="8" fill="#9A8070"/>
+            <path d="M43 66 Q50 59 57 66 L53 122 Q48 130 43 122 Z" fill="#C8905A"/>
+            <path d="M36 110 Q50 103 63 110 L66 158 Q50 166 34 158 Z" fill="#D8A870" opacity="0.9"/>
+            <ellipse cx="80" cy="50" rx="7" ry="8" fill="#8A7060"/>
+            <path d="M73 64 Q80 57 87 64 L86 110 Q80 118 73 110 Z" fill="#6A8860"/>
+            <path d="M67 108 Q80 101 93 108 L95 155 Q80 162 66 155 Z" fill="#7A9870" opacity="0.9"/>
+            <path d="M58 78 Q65 73 72 78" stroke="#D85050" stroke-width="1.5" fill="none" opacity="0.8"/>
+            <text x="65" y="20" text-anchor="middle" font-size="8" font-family="serif" fill="#C8A96A" letter-spacing="2" opacity="0.9">中式古典</text>
+          </svg>
+        </div>
+        <div class="tpl-body">
+          <div class="tpl-top">
+            <div class="tpl-name">中式古典</div>
+            <div class="tpl-en">CHINESE TRADITIONAL</div>
+            <div class="tpl-tags"><span class="tpl-tag">中式</span><span class="tpl-tag">古典</span><span class="tpl-tag">传统</span></div>
+          </div>
+          <div class="tpl-bottom">
+            <div class="tpl-time"><span class="tpl-dot"></span><span class="tpl-sec">约3分钟</span></div>
+            <div class="tpl-btn unselected">选择模板</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 海景浪漫 -->
+      <div class="tpl-row unselected" id="tpl-2" onclick="selectTpl(2,'海景浪漫')">
+        <div class="tpl-thumb" style="background:linear-gradient(160deg,#D8E8F0,#9ABCD4)">
+          <svg width="130" height="160" viewBox="0 0 130 160" style="position:absolute;bottom:0;left:0">
+            <path d="M0 125 Q32 116 65 125 Q98 134 130 125 L130 160 L0 160Z" fill="rgba(154,188,212,0.4)"/>
+            <path d="M0 135 Q32 128 65 135 Q98 142 130 135 L130 160 L0 160Z" fill="rgba(154,188,212,0.3)"/>
+            <ellipse cx="52" cy="68" rx="8" ry="8" fill="#9A8878"/>
+            <path d="M44 80 Q52 73 60 80 L58 128 Q52 134 44 128 Z" fill="#F0E8E0"/>
+            <path d="M38 120 Q52 114 64 120 L66 158 Q52 164 38 158 Z" fill="#FFFFFF" opacity="0.95"/>
+            <ellipse cx="76" cy="66" rx="7" ry="7" fill="#8A7868"/>
+            <path d="M68 78 Q76 71 84 78 L84 122 Q76 130 68 122 Z" fill="#D4C8B8"/>
+            <path d="M62 118 Q76 112 88 118 L90 155 Q76 162 62 155 Z" fill="#E8E0D4" opacity="0.9"/>
+            <text x="65" y="20" text-anchor="middle" font-size="8" font-family="Georgia" fill="#4A7890" letter-spacing="2" opacity="0.8">SEA SHORE</text>
+          </svg>
+        </div>
+        <div class="tpl-body">
+          <div class="tpl-top">
+            <div class="tpl-name">海景浪漫 <span class="badge">新品</span></div>
+            <div class="tpl-en">OCEAN BREEZE</div>
+            <div class="tpl-tags"><span class="tpl-tag">海景</span><span class="tpl-tag">浪漫</span><span class="tpl-tag">户外</span></div>
+          </div>
+          <div class="tpl-bottom">
+            <div class="tpl-time"><span class="tpl-dot"></span><span class="tpl-sec">约4分钟</span></div>
+            <div class="tpl-btn unselected">选择模板</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 森系自然 -->
+      <div class="tpl-row unselected" id="tpl-3" onclick="selectTpl(3,'森系自然')">
+        <div class="tpl-thumb" style="background:linear-gradient(160deg,#D8E8D4,#8AAE8A)">
+          <svg width="130" height="160" viewBox="0 0 130 160" style="position:absolute;bottom:0;left:0">
+            <path d="M12 88 L22 52 L32 88Z" fill="rgba(100,140,90,0.35)"/>
+            <path d="M8 95 L22 46 L36 95Z" fill="rgba(90,130,80,0.28)"/>
+            <path d="M98 84 L108 44 L118 84Z" fill="rgba(100,140,90,0.35)"/>
+            <path d="M94 93 L108 38 L122 93Z" fill="rgba(90,130,80,0.28)"/>
+            <ellipse cx="51" cy="64" rx="8" ry="8" fill="#9A8878"/>
+            <path d="M43 77 Q51 71 59 77 L56 128 Q51 134 43 128 Z" fill="#E8D8C8"/>
+            <path d="M36 120 Q51 114 63 120 L65 158 Q51 164 36 158 Z" fill="#F0E8D8" opacity="0.95"/>
+            <ellipse cx="76" cy="62" rx="7" ry="8" fill="#8A7868"/>
+            <path d="M68 75 Q76 69 84 75 L83 122 Q76 130 68 122 Z" fill="#C8B8A8"/>
+            <path d="M62 118 Q76 112 88 118 L90 155 Q76 162 62 155 Z" fill="#D8C8B8" opacity="0.9"/>
+            <text x="65" y="20" text-anchor="middle" font-size="8" font-family="Georgia" fill="#6A8A68" letter-spacing="2" opacity="0.9">FOREST</text>
+          </svg>
+        </div>
+        <div class="tpl-body">
+          <div class="tpl-top">
+            <div class="tpl-name">森系自然</div>
+            <div class="tpl-en">FOREST DREAM</div>
+            <div class="tpl-tags"><span class="tpl-tag">森系</span><span class="tpl-tag">自然</span><span class="tpl-tag">户外</span></div>
+          </div>
+          <div class="tpl-bottom">
+            <div class="tpl-time"><span class="tpl-dot"></span><span class="tpl-sec">约3分钟</span></div>
+            <div class="tpl-btn unselected">选择模板</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="height:16px;"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-summary">
+      <div class="summary-text">已选模板</div>
+      <div class="summary-name" id="selectedTplName">韩式唯美</div>
+    </div>
+    <button class="bottom-btn" onclick="location.href='page-06-settings-couple.html'">开始生成 ›</button>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab-item" onclick="location.href='page-01-home-couple.html'"><div class="tab-icon">🏠</div><div class="tab-label">首页</div></div>
+    <div class="tab-item active"><div class="tab-icon">✦</div><div class="tab-label">创作</div></div>
+    <div class="tab-item" onclick="location.href='page-13-works.html'"><div class="tab-icon">🖼</div><div class="tab-label">作品</div></div>
+    <div class="tab-item" onclick="location.href='page-14-my.html'"><div class="tab-icon">👤</div><div class="tab-label">我的</div></div>
+  </div>
+</div>
+
+<script>
+var selectedTag = 0;
+var selectedTpl = 0;
+var selectedTplName = '韩式唯美';
+
+// tag→模板映射：tag-1=韩式唯美(tpl-0), tag-2=中式古典(tpl-1), tag-3=海景浪漫(tpl-2), tag-4=森系自然(tpl-3), tag-5=复古街拍(tpl-3)
+// 模板→tag映射（用于点击卡片时同步高亮按钮）
+var tplToTag = {0:1, 1:2, 2:3, 3:4, 4:5};
+
+function toggleModeDropdown() {
+  var d = document.getElementById('modeDropdown');
+  d.classList.toggle('show');
+}
+document.addEventListener('click', function(e) {
+  var sw = document.querySelector('.mode-switcher');
+  if (!sw.contains(e.target)) {
+    document.getElementById('modeDropdown').classList.remove('show');
+  }
+});
+
+function switchMode(mode) {
+  if (mode === 'couple') return;
+  if (mode === 'personal') location.href = 'page-04-template-personal.html';
+  if (mode === 'package') location.href = 'page-05-package.html';
+}
+
+// 点击标签按钮 → 滚动到对应卡片并选中
+function selectTag(idx) {
+  document.querySelectorAll('.tag').forEach(function(t, i) {
+    t.className = i === idx ? 'tag active' : 'tag inactive';
+  });
+  selectedTag = idx;
+  if (idx === 0) return; // 全部不清除选中
+  // 找出该标签对应的第一个模板卡片并选中
+  var tagToTpl = {1:0, 2:1, 3:2, 4:3, 5:3}; // tag索引→tpl索引
+  var tplIdx = tagToTpl[idx];
+  if (tplIdx !== undefined) {
+    var tplNames = ['韩式唯美','中式古典','海景浪漫','森系自然','复古街拍'];
+    selectTpl(tplIdx, tplNames[tplIdx]);
+    scrollToTplCard('tpl-' + tplIdx);
+  }
+}
+
+// 模板标签数据（按 idx 顺序）
+var tplTags = {
+  0: ['唯美', '韩式', '室内'],
+  1: ['中式', '古典', '传统'],
+  2: ['海景', '浪漫', '户外'],
+  3: ['森系', '自然', '户外'],
+  4: ['复古', '街拍', '个性']
+};
+
+// 点击模板卡片 → 同步高亮对应标签按钮
+function selectTpl(idx, name) {
+  document.querySelectorAll('.tpl-row').forEach(function(r) {
+    r.className = 'tpl-row unselected';
+  });
+  document.querySelectorAll('.tpl-thumb').forEach(function(t) {
+    t.classList.remove('selected');
+    var check = t.querySelector('.tpl-check');
+    if (check) check.style.display = 'none';
+  });
+  // 重置所有卡片内的按钮文字
+  document.querySelectorAll('.tpl-btn').forEach(function(b) {
+    b.className = 'tpl-btn unselected';
+    b.textContent = '选择模板';
+  });
+  var row = document.getElementById('tpl-' + idx);
+  if (row) {
+    row.className = 'tpl-row selected';
+    var thumb = row.querySelector('.tpl-thumb');
+    if (thumb) thumb.classList.add('selected');
+    var check = thumb ? thumb.querySelector('.tpl-check') : null;
+    if (check) check.style.display = 'flex';
+    var btn = row.querySelector('.tpl-btn');
+    btn.className = 'tpl-btn selected';
+    btn.textContent = '已选择';
+  }
+  selectedTpl = idx;
+  selectedTplName = name;
+  document.getElementById('selectedTplName').textContent = name;
+  // 同步高亮标签按钮
+  var tagIdx = tplToTag[idx];
+  if (tagIdx !== undefined) {
+    document.querySelectorAll('.tag').forEach(function(t, i) {
+      t.className = i === tagIdx ? 'tag active' : 'tag inactive';
+    });
+    selectedTag = tagIdx;
+  }
+  // 保存选中模板信息到 sessionStorage，用于参数设置页联动
+  var tags = tplTags[idx] || [];
+  var tplInfo = {
+    name: name,
+    mode: 'couple',
+    idx: idx,
+    tags: tags
+  };
+  sessionStorage.setItem('selectedTemplate', JSON.stringify(tplInfo));
+}
+
+function scrollToTplCard(cardId) {
+  var card = document.getElementById(cardId);
+  if (card) {
+    var scrollEl = document.querySelector('.tpl-list');
+    if (scrollEl) {
+      var cardTop = card.offsetTop - scrollEl.offsetTop;
+      scrollEl.parentElement.scrollTo({ top: cardTop - 10, behavior: 'smooth' });
+    }
+  }
+}
+</script>
+</body></html>

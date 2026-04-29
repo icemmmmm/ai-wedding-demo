@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>爱影AI · 作品页</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased }
+    body {
+      font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+      background: #E8E0D8;
+      min-height: 100vh;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { color: #2C1F18; font-size: 18px; margin-bottom: 6px; }
+    .subtitle { color: #9A7A5A; font-size: 12px; margin-bottom: 20px; }
+
+    /* 手机框架 */
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: #FAF7F4;
+      border-radius: 54px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(180,160,130,.25), 0 0 0 10px #2A1F18, 0 0 0 12px #3C2E25, 0 30px 80px rgba(60,30,20,.35);
+      flex-shrink: 0;
+    }
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 126px; height: 36px;
+      background: #2A1F18;
+      border-radius: 0 0 22px 22px;
+      z-index: 50;
+    }
+
+    /* 状态栏 */
+    .status-bar {
+      height: 54px;
+      padding: 14px 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 10;
+    }
+    .status-time { font-size: 15px; font-weight: 600; color: #2C1F18; }
+    .status-icons { display: flex; gap: 6px; }
+
+    /* 顶部标题栏 */
+    .page-header {
+      padding: 12px 20px 14px;
+      border-bottom: 1px solid rgba(210,190,160,.25);
+    }
+    .page-title {
+      font-size: 22px;
+      font-weight: 800;
+      color: #2C1F18;
+      letter-spacing: 0.5px;
+    }
+
+    /* 内容区 */
+    .scroll-area {
+      height: calc(844px - 54px - 60px - 80px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 16px 16px 8px;
+    }
+    .scroll-area::-webkit-scrollbar { width: 0; }
+
+    /* 统计摘要 */
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      flex: 1;
+      background: linear-gradient(135deg, #2C1F18, #6A4A30);
+      border-radius: 14px;
+      padding: 14px 12px;
+      color: #FAF2E8;
+      text-align: center;
+    }
+    .stat-card.purple {
+      background: linear-gradient(135deg, #5B4A8A, #8B6CB8);
+    }
+    .stat-num { font-size: 22px; font-weight: 800; }
+    .stat-label { font-size: 10px; opacity: 0.8; margin-top: 2px; }
+
+    /* 筛选栏 */
+    .filter-bar {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .filter-bar::-webkit-scrollbar { width: 0; }
+    .filter-chip {
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      border: 1.5px solid rgba(200,169,106,.35);
+      background: #fff;
+      color: #6B5A4E;
+      transition: all .2s;
+    }
+    .filter-chip.active {
+      background: linear-gradient(135deg, #2C1F18, #6A4A30);
+      color: #FAF2E8;
+      border-color: transparent;
+    }
+    .filter-chip.purple.active {
+      background: linear-gradient(135deg, #5B4A8A, #8B6CB8);
+    }
+
+    /* 作品网格 */
+    .works-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .work-card {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 2px 12px rgba(0,0,0,.07);
+      border: 1px solid rgba(210,195,175,.3);
+      cursor: pointer;
+      transition: transform .2s;
+    }
+    .work-card:active { transform: scale(.97); }
+    .work-img {
+      width: 100%;
+      aspect-ratio: 3/4;
+      position: relative;
+      overflow: hidden;
+    }
+    .work-img img {
+      width: 100%; height: 100%;
+      object-fit: cover;
+    }
+    .work-badge {
+      position: absolute;
+      top: 8px; left: 8px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 9px;
+      font-weight: 700;
+      background: rgba(44,32,24,.65);
+      color: #FAF2E8;
+      backdrop-filter: blur(4px);
+    }
+    .work-badge.couple { background: rgba(200,169,106,.8); }
+    .work-badge.personal { background: rgba(152,120,192,.8); }
+    .work-info { padding: 10px 10px 12px; }
+    .work-name { font-size: 12px; font-weight: 700; color: #2C1F18; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .work-meta { display: flex; align-items: center; gap: 6px; }
+    .work-date { font-size: 10px; color: #9A7A5A; }
+    .work-actions {
+      margin-left: auto;
+      display: flex;
+      gap: 4px;
+    }
+    .work-action-btn {
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      background: #F5F0EB;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+    }
+
+    /* 空状态 */
+    .empty-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 60px 24px;
+      text-align: center;
+    }
+    .empty-icon {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #F5F0EB, #EDE6DE);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 38px;
+      margin-bottom: 16px;
+    }
+    .empty-title { font-size: 16px; font-weight: 700; color: #2C1F18; margin-bottom: 6px; }
+    .empty-desc { font-size: 12px; color: #9A7A5A; line-height: 1.5; margin-bottom: 20px; }
+    .empty-btn {
+      padding: 10px 24px;
+      border-radius: 22px;
+      background: linear-gradient(135deg, #2C1F18, #6A4A30);
+      color: #FAF2E8;
+      font-size: 13px;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* 底部标签栏 */
+    .tab-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 80px;
+      background: #FAF7F4;
+      border-top: 1px solid rgba(210,190,160,.3);
+      display: flex;
+      align-items: flex-start;
+      padding-top: 10px;
+      z-index: 20;
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .tab-icon { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
+    .tab-icon svg { width: 24px; height: 24px; }
+    .tab-label { font-size: 10px; font-weight: 600; color: #9A7A5A; }
+    .tab-item.active .tab-label { color: #C8A96A; }
+    .tab-item.active svg path,
+    .tab-item.active svg rect,
+    .tab-item.active svg circle { stroke: #C8A96A; }
+  </style>
+</head>
+<body>
+
+<h1>爱影AI · 作品页</h1>
+<p class="subtitle">页13 · 作品页 · 🆕 新增</p>
+
+<div class="phone">
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <svg width="16" height="16" fill="#2C1F18">
+        <rect x="0" y="10" width="2.5" height="6" rx=".5"/>
+        <rect x="4" y="7" width="2.5" height="9" rx=".5"/>
+        <rect x="8" y="4" width="2.5" height="12" rx=".5"/>
+        <rect x="12" y="1" width="2.5" height="15" rx=".5"/>
+      </svg>
+      <svg width="16" height="16" fill="#2C1F18">
+        <path d="M8 12a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a5.5 5.5 0 0 1 4.2 1.9l-1.4 1.4A3.5 3.5 0 0 0 8 10a3.5 3.5 0 0 0-2.8 1.3L3.8 9.9A5.5 5.5 0 0 1 8 8z"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 页面标题 -->
+  <div class="page-header">
+    <div class="page-title">我的作品</div>
+  </div>
+
+  <!-- 内容区 -->
+  <div class="scroll-area">
+    <!-- 统计卡片 -->
+    <div class="stats-row">
+      <div class="stat-card">
+        <div class="stat-num">12</div>
+        <div class="stat-label">全部作品</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">8</div>
+        <div class="stat-label">情侣写真</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="stat-num">4</div>
+        <div class="stat-label">个人写真</div>
+      </div>
+    </div>
+
+    <!-- 筛选栏 -->
+    <div class="filter-bar">
+      <div class="filter-chip active" onclick="filterWorks(this, 'all')">全部</div>
+      <div class="filter-chip" onclick="filterWorks(this, 'couple')">情侣写真</div>
+      <div class="filter-chip purple" onclick="filterWorks(this, 'personal')">个人写真</div>
+      <div class="filter-chip" onclick="filterWorks(this, 'fav')">我的收藏</div>
+    </div>
+
+    <!-- 作品网格 -->
+    <div class="works-grid" id="worksGrid">
+      <!-- 作品1 -->
+      <div class="work-card" onclick="alert('查看作品详情')">
+        <div class="work-img">
+          <svg width="100%" height="100%" viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="w1" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#F5D5C8"/>
+                <stop offset="100%" stop-color="#E8C4B8"/>
+              </linearGradient>
+            </defs>
+            <rect width="180" height="240" fill="url(#w1)"/>
+            <!-- 人物轮廓 -->
+            <ellipse cx="90" cy="75" rx="28" ry="35" fill="#D4B5A8"/>
+            <ellipse cx="90" cy="72" rx="24" ry="30" fill="#E8CDB8"/>
+            <!-- 身体 -->
+            <ellipse cx="90" cy="160" rx="50" ry="70" fill="#C8A96A"/>
+            <!-- 头纱 -->
+            <path d="M55 60 Q90 20 125 60 Q90 45 55 60Z" fill="rgba(255,255,255,.7)"/>
+          </svg>
+          <div class="work-badge couple">情侣</div>
+        </div>
+        <div class="work-info">
+          <div class="work-name">韩式唯美婚纱照</div>
+          <div class="work-meta">
+            <span class="work-date">2026.04.18</span>
+            <div class="work-actions">
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('收藏')">♡</button>
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('分享')">↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 作品2 -->
+      <div class="work-card" onclick="alert('查看作品详情')">
+        <div class="work-img">
+          <svg width="100%" height="100%" viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="w2" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#C8E6FF"/>
+                <stop offset="100%" stop-color="#A8D4F0"/>
+              </linearGradient>
+            </defs>
+            <rect width="180" height="240" fill="url(#w2)"/>
+            <!-- 海边场景 -->
+            <rect x="0" y="180" width="180" height="60" fill="#8BBFDB"/>
+            <circle cx="140" cy="40" r="20" fill="#FFE066" opacity=".8"/>
+            <!-- 单人轮廓 -->
+            <ellipse cx="90" cy="80" rx="24" ry="30" fill="#E8CDB8"/>
+            <ellipse cx="90" cy="150" rx="35" ry="55" fill="#7B9EC8"/>
+          </svg>
+          <div class="work-badge personal">个人</div>
+        </div>
+        <div class="work-info">
+          <div class="work-name">海岛度假风</div>
+          <div class="work-meta">
+            <span class="work-date">2026.04.17</span>
+            <div class="work-actions">
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('收藏')">♡</button>
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('分享')">↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 作品3 -->
+      <div class="work-card" onclick="alert('查看作品详情')">
+        <div class="work-img">
+          <svg width="100%" height="100%" viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="w3" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2C3E50"/>
+                <stop offset="100%" stop-color="#4A6B8A"/>
+              </linearGradient>
+            </defs>
+            <rect width="180" height="240" fill="url(#w3)"/>
+            <!-- 夜景 -->
+            <circle cx="30" cy="30" r="3" fill="#fff" opacity=".7"/>
+            <circle cx="60" cy="20" r="2" fill="#fff" opacity=".5"/>
+            <circle cx="100" cy="35" r="2.5" fill="#fff" opacity=".6"/>
+            <circle cx="140" cy="25" r="3" fill="#fff" opacity=".7"/>
+            <circle cx="160" cy="50" r="2" fill="#fff" opacity=".4"/>
+            <!-- 两人剪影 -->
+            <ellipse cx="70" cy="100" rx="18" ry="24" fill="#1A2838"/>
+            <ellipse cx="110" cy="100" rx="18" ry="24" fill="#1A2838"/>
+            <ellipse cx="90" cy="170" rx="40" ry="55" fill="#C8A96A" opacity=".9"/>
+          </svg>
+          <div class="work-badge couple">情侣</div>
+        </div>
+        <div class="work-info">
+          <div class="work-name">上海夜景·浪漫</div>
+          <div class="work-meta">
+            <span class="work-date">2026.04.16</span>
+            <div class="work-actions">
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('收藏')">♡</button>
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('分享')">↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 作品4 -->
+      <div class="work-card" onclick="alert('查看作品详情')">
+        <div class="work-img">
+          <svg width="100%" height="100%" viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="w4" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#D4E8D4"/>
+                <stop offset="100%" stop-color="#A8C8A0"/>
+              </linearGradient>
+            </defs>
+            <rect width="180" height="240" fill="url(#w4)"/>
+            <!-- 森系 -->
+            <ellipse cx="90" cy="60" rx="50" ry="40" fill="#6B9B5A" opacity=".6"/>
+            <ellipse cx="40" cy="50" rx="30" ry="25" fill="#5A8B4A" opacity=".5"/>
+            <ellipse cx="140" cy="55" rx="35" ry="28" fill="#5A8B4A" opacity=".5"/>
+            <!-- 单人 -->
+            <ellipse cx="90" cy="95" rx="22" ry="28" fill="#E8CDB8"/>
+            <ellipse cx="90" cy="160" rx="32" ry="55" fill="#8B7BA8"/>
+          </svg>
+          <div class="work-badge personal">个人</div>
+        </div>
+        <div class="work-info">
+          <div class="work-name">普罗旺斯庄园</div>
+          <div class="work-meta">
+            <span class="work-date">2026.04.15</span>
+            <div class="work-actions">
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('收藏')">♡</button>
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('分享')">↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 作品5 -->
+      <div class="work-card" onclick="alert('查看作品详情')">
+        <div class="work-img">
+          <svg width="100%" height="100%" viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="w5" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#FFF5E6"/>
+                <stop offset="100%" stop-color="#F0D8B0"/>
+              </linearGradient>
+            </defs>
+            <rect width="180" height="240" fill="url(#w5)"/>
+            <ellipse cx="90" cy="75" rx="26" ry="33" fill="#E8CDB8"/>
+            <ellipse cx="90" cy="155" rx="45" ry="65" fill="#C8A96A"/>
+          </svg>
+          <div class="work-badge couple">情侣</div>
+        </div>
+        <div class="work-info">
+          <div class="work-name">英式古堡风</div>
+          <div class="work-meta">
+            <span class="work-date">2026.04.14</span>
+            <div class="work-actions">
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('收藏')">♡</button>
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('分享')">↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 作品6 -->
+      <div class="work-card" onclick="alert('查看作品详情')">
+        <div class="work-img">
+          <svg width="100%" height="100%" viewBox="0 0 180 240" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="w6" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#2C1F18"/>
+                <stop offset="100%" stop-color="#6A4A30"/>
+              </linearGradient>
+            </defs>
+            <rect width="180" height="240" fill="url(#w6)"/>
+            <ellipse cx="90" cy="75" rx="24" ry="30" fill="#E8CDB8"/>
+            <ellipse cx="90" cy="155" rx="35" ry="55" fill="#8B6CB8"/>
+          </svg>
+          <div class="work-badge personal">个人</div>
+        </div>
+        <div class="work-info">
+          <div class="work-name">法式轻奢风</div>
+          <div class="work-meta">
+            <span class="work-date">2026.04.13</span>
+            <div class="work-actions">
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('收藏')">♡</button>
+              <button class="work-action-btn" onclick="event.stopPropagation();alert('分享')">↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部标签栏 -->
+  <div class="tab-bar">
+    <a href="page-01-home-couple.html" class="tab-item">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9A7A5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <span class="tab-label">首页</span>
+    </a>
+    <a href="page-03-template-couple.html" class="tab-item">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9A7A5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+          <line x1="9" y1="9" x2="9.01" y2="9"/>
+          <line x1="15" y1="9" x2="15.01" y2="9"/>
+        </svg>
+      </div>
+      <span class="tab-label">创作</span>
+    </a>
+    <a href="#" class="tab-item active">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C8A96A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+      </div>
+      <span class="tab-label">作品</span>
+    </a>
+    <a href="page-14-my.html" class="tab-item">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9A7A5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <span class="tab-label">我的</span>
+    </a>
+  </div>
+</div>
+
+<script>
+function filterWorks(el, type) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  // 实际项目中这里切换作品显示
+  alert('筛选：' + type);
+}
+</script>
+
+</body>
+</html>

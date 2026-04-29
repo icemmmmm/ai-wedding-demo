@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>爱影AI · 情侣参数设置</title><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,'PingFang SC','Hiragino Sans GB',sans-serif;background:#E8E0D8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px;gap:40px}
+.phone{width:390px;height:844px;background:#FAF7F4;border-radius:54px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(180,160,130,.25),0 0 0 10px #2A1F18,0 0 0 12px #3C2E25,0 30px 80px rgba(60,30,20,.35),inset 0 1px 0 rgba(255,255,255,.12);flex-shrink:0}
+.page-label{color:#6B5A4E;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;text-align:center;opacity:.8}
+.status-bar{height:54px;padding:14px 28px 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10}
+.status-time{font-size:15px;font-weight:600;color:#2C1F18}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:36px;background:#2A1F18;border-radius:0 0 22px 22px}
+.status-icons{display:flex;gap:6px;align-items:center}
+.status-icons svg{width:16px;height:16px;fill:#2C1F18}
+.scroll-area{height:calc(844px - 54px - 52px - 100px);overflow-y:auto;scrollbar-width:none;padding-bottom:16px}
+.scroll-area::-webkit-scrollbar{display:none}
+.nav-bar{padding:14px 24px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(210,190,160,.2)}
+.back-btn{color:#9A7A5A;font-size:20px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px;cursor:pointer}
+.page-title{font-size:18px;font-weight:800;color:#1E1410}
+.step-indicator{display:flex;align-items:center;gap:4px;font-size:12px}
+.step-line{width:20px;height:1px;background:rgba(200,169,106,.4)}
+.step-done{color:#C8A96A;font-weight:700}
+.step-cur{color:#C8A96A;font-weight:700}
+.step-next{color:#D0C0B0;font-weight:600}
+.tpl-preview{margin:12px 24px 0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 2px 12px rgba(0,0,0,.06);border:1px solid rgba(210,195,175,.25);display:flex;align-items:center;gap:12px;padding:12px 14px}
+.tpl-preview-thumb{width:60px;height:75px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#EDE5D8,#D4C4B0);flex-shrink:0}
+.tpl-preview-info{flex:1}
+.tpl-preview-name{font-size:14px;font-weight:800;color:#1E1410;margin-bottom:2px}
+.tpl-preview-sub{font-size:11px;color:#B8A898}
+.tpl-preview-tags{display:flex;gap:4px;margin-top:5px}
+.tpl-preview-tag{background:#F5EFE8;border-radius:5px;padding:2px 7px;font-size:9px;color:#8A6A4A}
+.dim-section{margin:12px 24px 0;display:flex;flex-direction:column;gap:10px}
+.dim-group-title{font-size:12px;font-weight:700;color:#8A7A6A;letter-spacing:1px;padding:0 2px}
+.dim-card{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 2px 10px rgba(0,0,0,.04);border:1.5px solid rgba(200,180,150,.2);transition:all .2s}
+.dim-card.expanded{border-color:#C8A96A;box-shadow:0 3px 16px rgba(200,169,106,.15)}
+.dim-card.done{border-color:#7AAA7A;background:linear-gradient(135deg,#FAFFFE,#F5FBF5)}
+.dim-header{display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none}
+.dim-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;background:#F5EFE8}
+.dim-card.done .dim-icon{background:linear-gradient(135deg:#D4EDD4,#E8F8E8)}
+.dim-info{flex:1}
+.dim-name{font-size:13px;font-weight:700;color:#1E1410;margin-bottom:1px}
+.dim-selected{font-size:11px;color:#7AAA7A;font-weight:600}
+.dim-status{font-size:11px;color:#C8A96A;font-weight:600}
+.dim-arrow{font-size:16px;color:#C8B8A8;transition:transform .2s}
+.dim-card.expanded .dim-arrow{transform:rotate(180deg)}
+.dim-options{display:none;padding-top:12px;flex-wrap:wrap;gap:8px}
+.dim-card.expanded .dim-options{display:flex}
+.opt-chip{border-radius:12px;padding:7px 14px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid #E8E0D8;background:#F8F5F2;color:#8A7A6A;transition:all .15s;min-width:68px;text-align:center}
+.opt-chip:hover{border-color:#C8A96A;background:#FFF9F0;color:#1E1410}
+.opt-chip.selected{border-color:#C8A96A;background:linear-gradient(135deg,#C8A96A,#E8C98A);color:#2C1F18;box-shadow:0 2px 8px rgba(200,169,106,.3)}
+.conflict-warn{display:none;margin:8px 24px 0;background:#FFF5F0;border-radius:12px;padding:10px 14px;border:1px solid rgba(220,100,60,.2);font-size:12px;color:#C05030;line-height:1.5}
+.conflict-warn.show{display:flex;align-items:flex-start;gap:8px}
+.conflict-warn-icon{font-size:14px;flex-shrink:0}
+.preview-card{margin:12px 24px 0;background:linear-gradient(135deg,#2C2018,#3C2E20);border-radius:16px;padding:16px 18px;box-shadow:0 4px 16px rgba(44,32,24,.2)}
+.preview-title{font-size:12px;color:rgba(200,169,106,.8);margin-bottom:8px;font-weight:600;letter-spacing:.5px}
+.preview-text{font-size:12px;color:#E8DCC8;line-height:1.8;word-break:break-all}
+.preview-count{font-size:11px;color:rgba(200,169,106,.6);margin-top:8px}
+.usage-card{margin:12px 24px 0;background:linear-gradient(135deg,#FDF6EE,#F8EFE4);border-radius:16px;padding:14px 18px;border:1px solid rgba(200,169,106,.25);display:flex;align-items:center;justify-content:space-between}
+.usage-title{font-size:13px;font-weight:700;color:#1E1410;margin-bottom:2px}
+.usage-sub{font-size:11px;color:#8A6A4A}
+.usage-count{font-size:20px;font-weight:800;background:linear-gradient(135deg,#C8A96A,#E8C98A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1}
+.usage-note{font-size:11px;color:#C8A96A;font-weight:600;margin-top:2px}
+.bottom-bar{position:absolute;bottom:0;left:0;right:0;padding:10px 24px 28px;background:rgba(250,247,244,.97);backdrop-filter:blur(20px);border-top:1px solid rgba(210,190,160,.3)}
+.bottom-btn{width:100%;height:52px;border-radius:26px;background:linear-gradient(135deg,#2C2018,#6A4A30,#9A7050);color:#FAF2E8;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:1px;box-shadow:0 8px 24px rgba(44,32,24,.28);border:none;cursor:pointer;position:relative;overflow:hidden}
+.bottom-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,106,.9),rgba(232,201,138,1),rgba(200,169,106,.9),transparent)}
+.bottom-btn:disabled{opacity:.45;cursor:not-allowed;background:#C8C0B8}
+.bottom-btn:disabled::before{display:none}
+.progress-row{display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.progress-dot{width:8px;height:8px;border-radius:50%;background:#E8E0D8;transition:all .2s}
+.progress-dot.done{background:#7AAA7A;width:20px;border-radius:4px}
+.progress-dot.active{background:#C8A96A;animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.optional-title{padding:8px 2px 6px;font-size:12px;font-weight:700;color:#B8A898;letter-spacing:1px}
+</style></head><body>
+<div class="page-label">情侣参数设置页 · ②</div>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="notch"></div>
+    <div class="status-icons">
+      <svg viewBox="0 0 16 16"><rect x="0" y="10" width="2.5" height="6" rx=".5"/><rect x="4" y="7" width="2.5" height="9" rx=".5"/><rect x="8" y="4" width="2.5" height="12" rx=".5"/><rect x="12" y="1" width="2.5" height="15" rx=".5"/></svg>
+      <svg viewBox="0 0 16 16"><path d="M8 12a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a5.5 5.5 0 0 1 4.2 1.9l-1.4 1.4A3.5 3.5 0 0 0 8 10a3.5 3.5 0 0 0-2.8 1.3L3.8 9.9A5.5 5.5 0 0 1 8 8zm0-4a9.5 9.5 0 0 1 7.2 3.3L13.8 8.7A7.5 7.5 0 0 0 8 6a7.5 7.5 0 0 0-5.8 2.7L.8 7.3A9.5 9.5 0 0 1 8 4z"/></svg>
+      <svg viewBox="0 0 22 12"><rect x="0" y="1" width="18" height="10" rx="2" stroke="#2C1F18" stroke-width="1.2" fill="none"/><rect x="19" y="4" width="2" height="4" rx="1" fill="#2C1F18"/><rect x="1.5" y="2.5" width="13" height="7" rx="1" fill="#2C1F18"/></svg>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <div class="back-btn" onclick="location.href='page-03-template-couple.html'">←</div>
+    <div class="page-title">参数设置</div>
+    <div class="step-indicator">
+      <span class="step-done">①</span><span class="step-line"></span>
+      <span class="step-cur">②</span><span class="step-line"></span>
+      <span class="step-next">③</span>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+    <!-- 已选模板预览（来自页3情侣模板列表） -->
+    <div class="tpl-preview">
+      <div class="tpl-preview-thumb">
+        <svg viewBox="0 0 60 75" width="60" height="75">
+          <rect width="60" height="75" fill="#EDE5D8"/>
+          <ellipse cx="23" cy="28" rx="5" ry="5" fill="#9A8878"/>
+          <path d="M17 35 Q23 30 29 35 L27 58 Q23 62 19 58 Z" fill="#C8B0A0"/>
+          <path d="M15 55 Q23 50 30 55 L31 73 Q23 76 14 73 Z" fill="#D4C0B0"/>
+          <ellipse cx="38" cy="26" rx="4.5" ry="5" fill="#8A7868"/>
+          <path d="M34 33 Q38 28 42 33 L42 55 Q38 59 34 55 Z" fill="#A89888"/>
+          <path d="M32 53 Q38 48 44 53 L45 73 Q38 76 31 73 Z" fill="#C0AE9C"/>
+          <circle cx="26" cy="44" r="4" fill="#E8C0C8" opacity="0.7"/>
+        </svg>
+      </div>
+      <div class="tpl-preview-info">
+        <div class="tpl-preview-name" id="tplPreviewName">韩式唯美 · 情侣模板</div>
+        <div class="tpl-preview-sub">双人婚纱 · 浪漫风格 · 黄金搭档</div>
+        <div class="tpl-preview-tags">
+          <div class="tpl-preview-tag">韩式</div><div class="tpl-preview-tag">浪漫</div><div class="tpl-preview-tag">唯美</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress -->
+    <div style="padding:12px 24px 0">
+      <div class="progress-row">
+        <div class="progress-dot done" id="dot0"></div>
+        <div class="progress-dot active" id="dot1"></div>
+        <div class="progress-dot" id="dot2"></div>
+        <div class="progress-dot" id="dot3"></div>
+        <div class="progress-dot" id="dot4"></div>
+        <div class="progress-dot" id="dot5"></div>
+        <span style="font-size:11px;color:#C8A96A;font-weight:600;margin-left:4px" id="progressLabel">1/6 已选</span>
+      </div>
+    </div>
+
+    <!-- 必选维度（情侣6项） -->
+    <div class="dim-section">
+      <div class="dim-group-title">—— 必选维度（选满 6 项方可生成）——</div>
+
+      <!-- Dim1: 拍摄风格 -->
+      <div class="dim-card expanded" id="dim-card-1" onclick="toggleDim(1)">
+        <div class="dim-header">
+          <div class="dim-icon">📷</div>
+          <div class="dim-info"><div class="dim-name">拍摄风格</div><div class="dim-selected" id="dim-sel-1">Canon EOS · 胶片感</div></div>
+          <div class="dim-arrow">▾</div>
+        </div>
+        <div class="dim-options">
+          <div class="opt-chip selected" onclick="selectOpt(event,1,'Canon EOS · 胶片感')">Canon EOS</div>
+          <div class="opt-chip" onclick="selectOpt(event,1,'富士 · 柔美色调')">富士</div>
+          <div class="opt-chip" onclick="selectOpt(event,1,'Kodak · 复古颗粒')">Kodak</div>
+          <div class="opt-chip" onclick="selectOpt(event,1,'自然感 · 真实')">自然感</div>
+          <div class="opt-chip" onclick="selectOpt(event,1,'徕卡 · 油润')">徕卡</div>
+        </div>
+      </div>
+
+      <!-- Dim2: 场景环境 -->
+      <div class="dim-card" id="dim-card-2" onclick="toggleDim(2)">
+        <div class="dim-header">
+          <div class="dim-icon">🏞️</div>
+          <div class="dim-info"><div class="dim-name">场景环境 <span style="color:#C05030;font-size:10px">★ 必选</span></div><div class="dim-status" id="dim-sel-2">请选择场景</div></div>
+          <div class="dim-arrow">▾</div>
+        </div>
+        <div class="dim-options">
+          <div class="opt-chip" onclick="selectOpt(event,2,'室内影棚 · 极简')">室内影棚</div>
+          <div class="opt-chip" onclick="selectOpt(event,2,'户外花园 · 自然')">户外花园</div>
+          <div class="opt-chip" onclick="selectOpt(event,2,'海景 · 浪漫')">海景</div>
+          <div class="opt-chip" onclick="selectOpt(event,2,'城堡 · 奢华')">城堡</div>
+          <div class="opt-chip" onclick="selectOpt(event,2,'山川 · 大气')">山川</div>
+          <div class="opt-chip" onclick="selectOpt(event,2,'森林 · 神秘')">森林</div>
+          <div class="opt-chip" onclick="selectOpt(event,2,'教堂 · 神圣')">教堂</div>
+          <div class="opt-chip" onclick="selectOpt(event,2,'沙滩 · 夕阳')">沙滩</div>
+        </div>
+      </div>
+
+      <!-- Dim3: 人物姿态（情侣双人） -->
+      <div class="dim-card" id="dim-card-3" onclick="toggleDim(3)">
+        <div class="dim-header">
+          <div class="dim-icon">💑</div>
+          <div class="dim-info"><div class="dim-name">人物姿态 <span style="color:#C05030;font-size:10px">★ 必选 · 双人</span></div><div class="dim-status" id="dim-sel-3">请选择姿态</div></div>
+          <div class="dim-arrow">▾</div>
+        </div>
+        <div class="dim-options">
+          <div class="opt-chip" onclick="selectOpt(event,3,'牵手 · 甜蜜')">牵手</div>
+          <div class="opt-chip" onclick="selectOpt(event,3,'对视 · 深情')">对视</div>
+          <div class="opt-chip" onclick="selectOpt(event,3,'拥吻 · 浪漫')">拥吻</div>
+          <div class="opt-chip" onclick="selectOpt(event,3,'拥抱 · 温暖')">拥抱</div>
+          <div class="opt-chip" onclick="selectOpt(event,3,'背影 · 意境')">背影</div>
+          <div class="opt-chip" onclick="selectOpt(event,3,'回眸 · 灵动')">回眸</div>
+          <div class="opt-chip" onclick="selectOpt(event,3,'远眺 · 大气')">远眺</div>
+        </div>
+      </div>
+
+      <!-- Dim4: 光影氛围 -->
+      <div class="dim-card" id="dim-card-4" onclick="toggleDim(4)">
+        <div class="dim-header">
+          <div class="dim-icon">💡</div>
+          <div class="dim-info"><div class="dim-name">光影氛围 <span style="color:#C05030;font-size:10px">★ 必选</span></div><div class="dim-status" id="dim-sel-4">请选择光线</div></div>
+          <div class="dim-arrow">▾</div>
+        </div>
+        <div class="dim-options">
+          <div class="opt-chip" onclick="selectOpt(event,4,'自然光 · 柔和')">自然光</div>
+          <div class="opt-chip" onclick="selectOpt(event,4,'逆光 · 轮廓')">逆光</div>
+          <div class="opt-chip" onclick="selectOpt(event,4,'侧光 · 立体')">侧光</div>
+          <div class="opt-chip" onclick="selectOpt(event,4,'晨昏光 · 暖调')">晨昏光</div>
+          <div class="opt-chip" onclick="selectOpt(event,4,'月光 · 浪漫')">月光</div>
+          <div class="opt-chip" onclick="selectOpt(event,4,'柔光箱 · 影棚')">柔光箱</div>
+        </div>
+      </div>
+
+      <!-- Dim5: 画质 -->
+      <div class="dim-card" id="dim-card-5" onclick="toggleDim(5)">
+        <div class="dim-header">
+          <div class="dim-icon">🎬</div>
+          <div class="dim-info"><div class="dim-name">画质 <span style="color:#C05030;font-size:10px">★ 必选</span></div><div class="dim-status" id="dim-sel-5">请选择画质</div></div>
+          <div class="dim-arrow">▾</div>
+        </div>
+        <div class="dim-options">
+          <div class="opt-chip" onclick="selectOpt(event,5,'超清 · 4K')">超清 4K</div>
+          <div class="opt-chip" onclick="selectOpt(event,5,'电影级 · 8K')">电影级 8K</div>
+          <div class="opt-chip" onclick="selectOpt(event,5,'杂志级 · 300DPI')">杂志级</div>
+          <div class="opt-chip" onclick="selectOpt(event,5,'高清 · 1080P')">高清</div>
+        </div>
+      </div>
+
+      <!-- Dim6: 色调 -->
+      <div class="dim-card" id="dim-card-6" onclick="toggleDim(6)">
+        <div class="dim-header">
+          <div class="dim-icon">🎨</div>
+          <div class="dim-info"><div class="dim-name">色调 <span style="color:#C05030;font-size:10px">★ 必选</span></div><div class="dim-status" id="dim-sel-6">请选择色调</div></div>
+          <div class="dim-arrow">▾</div>
+        </div>
+        <div class="dim-options">
+          <div class="opt-chip" onclick="selectOpt(event,6,'暖调 · 温馨')">暖调</div>
+          <div class="opt-chip" onclick="selectOpt(event,6,'冷调 · 清冷')">冷调</div>
+          <div class="opt-chip" onclick="selectOpt(event,6,'胶片色 · 复古')">胶片色</div>
+          <div class="opt-chip" onclick="selectOpt(event,6,'莫兰迪 · 低饱和')">莫兰迪</div>
+          <div class="opt-chip" onclick="selectOpt(event,6,'高级灰 · 质感')">高级灰</div>
+          <div class="opt-chip" onclick="selectOpt(event,6,'马卡龙 · 清新')">马卡龙</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 可选维度 -->
+    <div class="dim-section">
+      <div class="optional-title">—— 其他可选维度（点开添加）——</div>
+      <div class="dim-card" id="dim-card-7" onclick="toggleDim(7)" style="border-color:rgba(200,180,150,.15)">
+        <div class="dim-header">
+          <div class="dim-icon" style="background:#F5F0F0">👗</div>
+          <div class="dim-info"><div class="dim-name" style="color:#8A7A6A">服装</div><div class="dim-status" id="dim-sel-7">未选</div></div>
+          <div class="dim-arrow">▾</div>
+        </div>
+        <div class="dim-options">
+          <div class="opt-chip" onclick="selectOpt(event,7,'西式婚纱')">西式婚纱</div>
+          <div class="opt-chip" onclick="selectOpt(event,7,'中式礼服')">中式礼服</div>
+          <div class="opt-chip" onclick="selectOpt(event,7,'情侣便装')">情侣便装</div>
+          <div class="opt-chip" onclick="selectOpt(event,7,'韩服')">韩服</div>
+          <div class="opt-chip" onclick="selectOpt(event,7,'中山装')">中山装</div>
+        </div>
+      </div>
+      <div class="dim-card" id="dim-card-8" onclick="toggleDim(8)" style="border-color:rgba(200,180,150,.15)">
+        <div class="dim-header">
+          <div class="dim-icon" style="background:#F5F0F0">💄</div>
+          <div class="dim-info"><div class="dim-name" style="color:#8A7A6A">妆造</div><div class="dim-status" id="dim-sel-8">未选</div></div>
+          <div class="dim-arrow">▾</div>
+        </div>
+        <div class="dim-options">
+          <div class="opt-chip" onclick="selectOpt(event,8,'精致韩妆')">精致韩妆</div>
+          <div class="opt-chip" onclick="selectOpt(event,8,'自然裸妆')">自然裸妆</div>
+          <div class="opt-chip" onclick="selectOpt(event,8,'复古妆')">复古妆</div>
+          <div class="opt-chip" onclick="selectOpt(event,8,'油画妆')">油画妆</div>
+        </div>
+      </div>
+      <div class="dim-card" id="dim-card-9" onclick="toggleDim(9)" style="border-color:rgba(200,180,150,.15)">
+        <div class="dim-header">
+          <div class="dim-icon" style="background:#F5F0F0">📐</div>
+          <div class="dim-info"><div class="dim-name" style="color:#8A7A6A">构图</div><div class="dim-status" id="dim-sel-9">未选</div></div>
+          <div class="dim-arrow">▾</div>
+        </div>
+        <div class="dim-options">
+          <div class="opt-chip" onclick="selectOpt(event,9,'全景 · 开阔')">全景</div>
+          <div class="opt-chip" onclick="selectOpt(event,9,'双人特写')">双人特写</div>
+          <div class="opt-chip" onclick="selectOpt(event,9,'半身 · 温馨')">半身</div>
+          <div class="opt-chip" onclick="selectOpt(event,9,'全身 · 完整')">全身</div>
+          <div class="opt-chip" onclick="selectOpt(event,9,'黄金分割 · 经典')">黄金分割</div>
+        </div>
+      </div>
+      <div class="dim-card" id="dim-card-10" onclick="toggleDim(10)" style="border-color:rgba(200,180,150,.15)">
+        <div class="dim-header">
+          <div class="dim-icon" style="background:#F5F0F0">✨</div>
+          <div class="dim-info"><div class="dim-name" style="color:#8A7A6A">细节</div><div class="dim-status" id="dim-sel-10">未选</div></div>
+          <div class="dim-arrow">▾</div>
+        </div>
+        <div class="dim-options">
+          <div class="opt-chip" onclick="selectOpt(event,10,'光斑 · 梦幻')">光斑</div>
+          <div class="opt-chip" onclick="selectOpt(event,10,'散景 · 虚化')">散景</div>
+          <div class="opt-chip" onclick="selectOpt(event,10,'花瓣 · 浪漫')">花瓣</div>
+          <div class="opt-chip" onclick="selectOpt(event,10,'烛光 · 晚餐')">烛光</div>
+          <div class="opt-chip" onclick="selectOpt(event,10,'透光 · 轻盈')">透光</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="conflict-warn" id="conflictWarn">
+      <div class="conflict-warn-icon">⚠️</div>
+      <div><strong>提示词冲突：</strong><span id="conflictText">已自动调整</span></div>
+    </div>
+
+    <div class="preview-card">
+      <div class="preview-title">AI 提示词预览 · 情侣模式</div>
+      <div class="preview-text" id="promptPreview">Canon EOS · 胶片感 · 待补充场景 · 待补充姿态 · 待补充光线 · 超清 · 待补充色调</div>
+      <div class="preview-count" id="promptCount">已选 1 / 6 必选维度</div>
+    </div>
+
+    <div class="usage-card">
+      <div><div class="usage-title">本次消耗</div><div class="usage-sub">已包含在今日免费次数内</div></div>
+      <div style="text-align:right"><div class="usage-count">免费 1 次</div><div class="usage-note">剩余 3 / 4 次</div></div>
+    </div>
+    <div style="height:8px"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <button class="bottom-btn" id="genBtn" disabled onclick="location.href='page-08-upload.html'">
+      <span id="genBtnText">请先选满 6 个必选维度</span>
+    </button>
+  </div>
+</div>
+
+<script>
+var selections = {1:'Canon EOS · 胶片感',2:null,3:null,4:null,5:null,6:null,7:null,8:null,9:null,10:null};
+var requiredDone = [1];
+
+// 页面加载时读取 sessionStorage 中的模板信息
+(function initTplPreview() {
+  var saved = sessionStorage.getItem('selectedTemplate');
+  if (saved) {
+    try {
+      var info = JSON.parse(saved);
+      if (info.mode === 'couple') {
+        document.getElementById('tplPreviewName').textContent = info.name + ' · 情侣模板';
+        // 同步更新模板标签
+        if (info.tags && info.tags.length > 0) {
+          var tagsContainer = document.querySelector('.tpl-preview-tags');
+          if (tagsContainer) {
+            tagsContainer.innerHTML = '';
+            info.tags.forEach(function(tag) {
+              var tagEl = document.createElement('div');
+              tagEl.className = 'tpl-preview-tag';
+              tagEl.textContent = tag;
+              tagsContainer.appendChild(tagEl);
+            });
+          }
+        }
+      }
+    } catch(e) {}
+  }
+})();
+
+function toggleDim(id) {
+  var card = document.getElementById('dim-card-' + id);
+  var wasExpanded = card.classList.contains('expanded');
+  document.querySelectorAll('.dim-card').forEach(function(c){ c.classList.remove('expanded'); });
+  if (!wasExpanded) { card.classList.add('expanded'); card.scrollIntoView({behavior:'smooth',block:'nearest'}); }
+}
+
+function selectOpt(e, dimId, value) {
+  e.stopPropagation();
+  hideConflict();
+  var card = document.getElementById('dim-card-' + dimId);
+  card.querySelectorAll('.opt-chip').forEach(function(c){ c.classList.remove('selected'); });
+  e.target.classList.add('selected');
+  selections[dimId] = value;
+  var label = document.getElementById('dim-sel-' + dimId);
+  if (dimId <= 6) {
+    label.textContent = value; label.className = 'dim-selected';
+    if (!requiredDone.includes(dimId)) requiredDone.push(dimId);
+    card.classList.add('done'); card.classList.remove('expanded');
+  } else {
+    label.textContent = value; label.className = 'dim-selected'; card.classList.add('done');
+  }
+  updatePreview(); checkSubmit(); checkConflicts();
+}
+
+function hideConflict() { document.getElementById('conflictWarn').classList.remove('show'); }
+
+// 冲突检测规则
+function checkConflicts() {
+  var conflictText = '';
+  var scene = selections[2] || '';    // 场景环境
+  var light = selections[4] || '';     // 光影氛围
+  var color = selections[6] || '';     // 色调
+  var templateName = document.getElementById('tplPreviewName').textContent || '';
+
+  // 规则1：森系模板 + 室内影棚 → 冲突
+  if ((templateName.indexOf('森系') !== -1 || templateName.indexOf('森林') !== -1) && scene.indexOf('室内') !== -1) {
+    conflictText = '森系风格建议搭配自然户外场景，室内影棚会削弱森系氛围效果';
+  }
+  // 规则2：海景/沙滩场景 + 暖色调 → 效果打折
+  else if ((scene.indexOf('海景') !== -1 || scene.indexOf('沙滩') !== -1) && color.indexOf('暖调') !== -1) {
+    conflictText = '海景场景建议搭配冷调或胶片色调，暖调可能让天空和水色显得浑浊';
+  }
+  // 规则3：夜景套餐/都市场景 + 暖色调 → 氛围违和
+  else if ((scene.indexOf('夜景') !== -1 || scene.indexOf('都市') !== -1 || templateName.indexOf('夜景') !== -1) && color.indexOf('暖调') !== -1) {
+    conflictText = '夜景/都市场景建议搭配冷调或电影感色调，暖调会破坏夜景氛围';
+  }
+  // 规则4：室内影棚 + 月光/晨昏光 → 物理矛盾
+  else if (scene.indexOf('室内') !== -1 && (light.indexOf('月光') !== -1 || light.indexOf('晨昏') !== -1)) {
+    conflictText = '室内场景无法使用' + light.split('·')[0].trim() + '，建议选择柔光箱或自然光';
+  }
+  // 规则5：森系/自然模板 + 城堡/教堂 → 风格不搭
+  else if ((templateName.indexOf('森系') !== -1 || templateName.indexOf('自然') !== -1) && (scene.indexOf('城堡') !== -1 || scene.indexOf('教堂') !== -1)) {
+    conflictText = '森系风格与' + scene.split('·')[0].trim() + '场景氛围差异较大，建议选择自然户外场景';
+  }
+  // 规则6：复古街拍模板 + 城堡/教堂 → 风格严重违和
+  else if (templateName.indexOf('复古') !== -1 && (scene.indexOf('城堡') !== -1 || scene.indexOf('教堂') !== -1)) {
+    conflictText = '复古街拍风格适合都市/街景场景，' + scene.split('·')[0].trim() + '场景可能产生违和感';
+  }
+  // 规则7：海景场景 + 森林光影 → 物理矛盾
+  else if ((scene.indexOf('海景') !== -1 || scene.indexOf('沙滩') !== -1) && light.indexOf('森林') !== -1) {
+    conflictText = '海景场景下森林光影效果不明显，建议选择自然光或逆光';
+  }
+
+  // 显示或隐藏冲突提示
+  var warnEl = document.getElementById('conflictWarn');
+  if (conflictText) {
+    document.getElementById('conflictText').textContent = conflictText;
+    warnEl.classList.add('show');
+  } else {
+    warnEl.classList.remove('show');
+  }
+}
+
+function updatePreview() {
+  var parts = [];
+  for (var i = 1; i <= 10; i++) { if (selections[i]) parts.push(selections[i]); }
+  var rc = [1,2,3,4,5,6].filter(function(d){ return selections[d] !== null; }).length;
+  document.getElementById('promptPreview').textContent = parts.length > 0 ? parts.join(' · ') : '请选择各维度选项';
+  document.getElementById('promptCount').textContent = '已选 ' + rc + ' / 6 必选维度' + (parts.length > rc ? '（含 ' + (parts.length - rc) + ' 个可选）' : '');
+  for (var j = 0; j < 6; j++) {
+    var dot = document.getElementById('dot' + j);
+    if (j < rc - 1) dot.className = 'progress-dot done';
+    else if (j === rc - 1) dot.className = 'progress-dot active';
+    else dot.className = 'progress-dot';
+  }
+  document.getElementById('progressLabel').textContent = rc + '/6 已选';
+  checkConflicts();
+}
+
+function checkSubmit() {
+  var rc = [1,2,3,4,5,6].filter(function(d){ return selections[d] !== null; }).length;
+  var btn = document.getElementById('genBtn');
+  if (rc >= 6) { btn.disabled = false; document.getElementById('genBtnText').textContent = '开始生成 · ' + rc + ' 维度已选'; }
+  else { btn.disabled = true; document.getElementById('genBtnText').textContent = '请先选满 6 个必选维度（还差 ' + (6 - rc) + ' 个）'; }
+}
+checkSubmit(); updatePreview();
+</script>
+</body></html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>爱影AI · 我的</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased }
+    body {
+      font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+      background: #E8E0D8;
+      min-height: 100vh;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { color: #2C1F18; font-size: 18px; margin-bottom: 6px; }
+    .subtitle { color: #9A7A5A; font-size: 12px; margin-bottom: 20px; }
+
+    /* 手机框架 */
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: #FAF7F4;
+      border-radius: 54px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(180,160,130,.25), 0 0 0 10px #2A1F18, 0 0 0 12px #3C2E25, 0 30px 80px rgba(60,30,20,.35);
+      flex-shrink: 0;
+    }
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 126px; height: 36px;
+      background: #2A1F18;
+      border-radius: 0 0 22px 22px;
+      z-index: 50;
+    }
+
+    /* 状态栏 */
+    .status-bar {
+      height: 54px;
+      padding: 14px 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 10;
+    }
+    .status-time { font-size: 15px; font-weight: 600; color: #2C1F18; }
+    .status-icons { display: flex; gap: 6px; }
+
+    /* 内容区 */
+    .scroll-area {
+      height: calc(844px - 54px - 80px);
+      overflow-y: auto;
+      overflow-x: hidden;
+    }
+    .scroll-area::-webkit-scrollbar { width: 0; }
+
+    /* 用户信息区 */
+    .profile-header {
+      background: linear-gradient(135deg, #2C1F18, #6A4A30);
+      padding: 24px 20px 30px;
+      position: relative;
+    }
+    .profile-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #C8A96A, #E8D4A8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      border: 2px solid rgba(255,255,255,.3);
+      flex-shrink: 0;
+    }
+    .profile-info { flex: 1; }
+    .profile-name { font-size: 20px; font-weight: 800; color: #FAF2E8; margin-bottom: 4px; }
+    .profile-id { font-size: 11px; color: rgba(250,242,232,.6); }
+    .profile-edit {
+      width: 32px; height: 32px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    /* 会员卡 */
+    .vip-card {
+      margin: -16px 16px 0;
+      background: linear-gradient(135deg, #2C1F18, #3D2A1A);
+      border-radius: 16px;
+      padding: 16px;
+      position: relative;
+      overflow: hidden;
+      border: 1px solid rgba(200,169,106,.3);
+    }
+    .vip-card::before {
+      content: '';
+      position: absolute;
+      top: -20px; right: -20px;
+      width: 100px; height: 100px;
+      border-radius: 50%;
+      background: rgba(200,169,106,.1);
+    }
+    .vip-label {
+      font-size: 10px;
+      color: rgba(200,169,106,.8);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .vip-name { font-size: 15px; font-weight: 800; color: #C8A96A; margin-bottom: 8px; }
+    .vip-benefits { display: flex; gap: 16px; }
+    .vip-benefit { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .vip-benefit-icon { font-size: 18px; }
+    .vip-benefit-text { font-size: 9px; color: rgba(200,169,106,.7); }
+    .vip-join {
+      position: absolute;
+      right: 16px; top: 50%;
+      transform: translateY(-50%);
+      padding: 6px 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #C8A96A, #E8D090);
+      color: #2C1F18;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+    }
+
+    /* 额度摘要 */
+    .quota-row {
+      display: flex;
+      gap: 1px;
+      background: rgba(210,190,160,.2);
+      margin: 16px;
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .quota-item {
+      flex: 1;
+      background: #fff;
+      padding: 14px 8px;
+      text-align: center;
+    }
+    .quota-item:first-child { border-radius: 14px 0 0 14px; }
+    .quota-item:last-child { border-radius: 0 14px 14px 0; }
+    .quota-num { font-size: 20px; font-weight: 800; color: #2C1F18; }
+    .quota-unit { font-size: 10px; color: #9A7A5A; }
+    .quota-label { font-size: 10px; color: #9A7A5A; margin-top: 2px; }
+
+    /* 菜单列表 */
+    .menu-section { padding: 0 16px; margin-bottom: 12px; }
+    .menu-group { background: #fff; border-radius: 14px; overflow: hidden; border: 1px solid rgba(210,195,175,.3); }
+    .menu-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: background .15s;
+      border-bottom: 1px solid rgba(210,190,160,.15);
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .menu-item:active { background: #F5F0EB; }
+    .menu-icon {
+      width: 32px; height: 32px;
+      border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+      margin-right: 12px;
+      flex-shrink: 0;
+    }
+    .menu-text { flex: 1; }
+    .menu-title { font-size: 14px; font-weight: 600; color: #2C1F18; }
+    .menu-desc { font-size: 11px; color: #9A7A5A; margin-top: 2px; }
+    .menu-arrow { color: #C8B89A; font-size: 16px; }
+    .menu-badge {
+      padding: 2px 8px;
+      border-radius: 10px;
+      font-size: 10px;
+      font-weight: 700;
+      background: #DC2626;
+      color: #fff;
+      margin-right: 8px;
+    }
+
+    .section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #9A7A5A;
+      padding: 16px 16px 8px;
+    }
+
+    /* 底部标签栏 */
+    .tab-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      height: 80px;
+      background: #FAF7F4;
+      border-top: 1px solid rgba(210,190,160,.3);
+      display: flex;
+      align-items: flex-start;
+      padding-top: 10px;
+      z-index: 20;
+    }
+    .tab-item {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .tab-icon { width: 26px; height: 26px; display: flex; align-items: center; justify-content: center; }
+    .tab-icon svg { width: 24px; height: 24px; }
+    .tab-label { font-size: 10px; font-weight: 600; color: #9A7A5A; }
+    .tab-item.active .tab-label { color: #C8A96A; }
+    .tab-item.active svg path,
+    .tab-item.active svg rect,
+    .tab-item.active svg circle { stroke: #C8A96A; }
+  </style>
+</head>
+<body>
+
+<h1>爱影AI · 我的页</h1>
+<p class="subtitle">页14 · 我的页 · 🆕 新增</p>
+
+<div class="phone">
+  <!-- 状态栏 -->
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <svg width="16" height="16" fill="#2C1F18">
+        <rect x="0" y="10" width="2.5" height="6" rx=".5"/>
+        <rect x="4" y="7" width="2.5" height="9" rx=".5"/>
+        <rect x="8" y="4" width="2.5" height="12" rx=".5"/>
+        <rect x="12" y="1" width="2.5" height="15" rx=".5"/>
+      </svg>
+      <svg width="16" height="16" fill="#2C1F18">
+        <path d="M8 12a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a5.5 5.5 0 0 1 4.2 1.9l-1.4 1.4A3.5 3.5 0 0 0 8 10a3.5 3.5 0 0 0-2.8 1.3L3.8 9.9A5.5 5.5 0 0 1 8 8z"/>
+      </svg>
+    </div>
+  </div>
+
+  <!-- 内容区 -->
+  <div class="scroll-area">
+
+    <!-- 用户信息 -->
+    <div class="profile-header">
+      <div class="profile-row">
+        <div class="avatar">💑</div>
+        <div class="profile-info">
+          <div class="profile-name">李明 & 王芳</div>
+          <div class="profile-id">ID: 1002886</div>
+        </div>
+        <div class="profile-edit" onclick="alert('编辑资料')">✏️</div>
+      </div>
+    </div>
+
+    <!-- 会员卡 -->
+    <div class="vip-card">
+      <div class="vip-label">Premium Member</div>
+      <div class="vip-name">银卡会员</div>
+      <div class="vip-benefits">
+        <div class="vip-benefit"><div class="vip-benefit-icon">⚡</div><div class="vip-benefit-text">优先生成</div></div>
+        <div class="vip-benefit"><div class="vip-benefit-icon">📅</div><div class="vip-benefit-text">每月10张</div></div>
+        <div class="vip-benefit"><div class="vip-benefit-icon">🎁</div><div class="vip-benefit-text">9折相册</div></div>
+      </div>
+      <button class="vip-join" onclick="alert('升级会员')">升级会员</button>
+    </div>
+
+    <!-- 额度摘要 -->
+    <div class="quota-row">
+      <div class="quota-item">
+        <div><span class="quota-num">3</span><span class="quota-unit">/4</span></div>
+        <div class="quota-label">今日免费</div>
+      </div>
+      <div class="quota-item">
+        <div><span class="quota-num">12</span></div>
+        <div class="quota-label">累计作品</div>
+      </div>
+      <div class="quota-item">
+        <div><span class="quota-num">0</span></div>
+        <div class="quota-label">收藏</div>
+      </div>
+      <div class="quota-item">
+        <div><span class="quota-num">1</span></div>
+        <div class="quota-label">订单</div>
+      </div>
+    </div>
+
+    <!-- 我的订单 -->
+    <div class="section-title">我的订单</div>
+    <div class="menu-section">
+      <div class="menu-group">
+        <div class="menu-item" onclick="alert('查看全部订单')">
+          <div class="menu-icon" style="background:#FFF5E6">📋</div>
+          <div class="menu-text">
+            <div class="menu-title">全部订单</div>
+            <div class="menu-desc">查看相册下单记录</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 快捷功能 -->
+    <div class="section-title">快捷功能</div>
+    <div class="menu-section">
+      <div class="menu-group">
+        <div class="menu-item" onclick="alert('次数包中心')">
+          <div class="menu-icon" style="background:#FEF3C7">💰</div>
+          <div class="menu-text">
+            <div class="menu-title">次数包中心</div>
+            <div class="menu-desc">购买更多生成次数</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item" onclick="alert('会员中心')">
+          <div class="menu-icon" style="background:#F3E8FF">👑</div>
+          <div class="menu-text">
+            <div class="menu-title">会员中心</div>
+            <div class="menu-desc">查看/升级会员等级</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item" onclick="alert('历史记录')">
+          <div class="menu-icon" style="background:#E8F5E8">🕐</div>
+          <div class="menu-text">
+            <div class="menu-title">生成记录</div>
+            <div class="menu-desc">查看历史AI生成</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item" onclick="alert('我的收藏')">
+          <div class="menu-icon" style="background:#FEE2E2">♡</div>
+          <div class="menu-text">
+            <div class="menu-title">我的收藏</div>
+            <div class="menu-desc">收藏喜欢的模板和作品</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 支持与帮助 -->
+    <div class="section-title">支持与帮助</div>
+    <div class="menu-section" style="margin-bottom: 24px">
+      <div class="menu-group">
+        <div class="menu-item" onclick="alert('联系客服')">
+          <div class="menu-icon" style="background:#E8F4FF">💬</div>
+          <div class="menu-text">
+            <div class="menu-title">联系客服</div>
+            <div class="menu-desc">工作日 9:00-18:00</div>
+          </div>
+          <div class="menu-badge">NEW</div>
+          <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item" onclick="alert('常见问题')">
+          <div class="menu-icon" style="background:#FFF0F0">❓</div>
+          <div class="menu-text">
+            <div class="menu-title">常见问题</div>
+            <div class="menu-desc">FAQ 使用技巧</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+        <div class="menu-item" onclick="alert('设置')">
+          <div class="menu-icon" style="background:#F5F5F5">⚙️</div>
+          <div class="menu-text">
+            <div class="menu-title">设置</div>
+            <div class="menu-desc">账号安全 隐私政策</div>
+          </div>
+          <div class="menu-arrow">›</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- 底部标签栏 -->
+  <div class="tab-bar">
+    <a href="page-01-home-couple.html" class="tab-item">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9A7A5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+      </div>
+      <span class="tab-label">首页</span>
+    </a>
+    <a href="page-03-template-couple.html" class="tab-item">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9A7A5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/>
+          <path d="M8 14s1.5 2 4 2 4-2 4-2"/>
+          <line x1="9" y1="9" x2="9.01" y2="9"/>
+          <line x1="15" y1="9" x2="15.01" y2="9"/>
+        </svg>
+      </div>
+      <span class="tab-label">创作</span>
+    </a>
+    <a href="page-13-works.html" class="tab-item">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9A7A5A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"/>
+          <rect x="14" y="3" width="7" height="7" rx="1"/>
+          <rect x="3" y="14" width="7" height="7" rx="1"/>
+          <rect x="14" y="14" width="7" height="7" rx="1"/>
+        </svg>
+      </div>
+      <span class="tab-label">作品</span>
+    </a>
+    <a href="#" class="tab-item active">
+      <div class="tab-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#C8A96A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+          <circle cx="12" cy="7" r="4"/>
+        </svg>
+      </div>
+      <span class="tab-label">我的</span>
+    </a>
+  </div>
+</div>
+
+</body>
+</html>

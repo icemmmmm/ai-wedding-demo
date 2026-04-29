@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>爱影AI · 页面导航</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'PingFang SC', sans-serif;
+    background: #2A1F18;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 60px 20px;
+    gap: 40px;
+  }
+  h1 {
+    color: #C8A96A;
+    font-size: 28px;
+    font-weight: 900;
+    letter-spacing: 2px;
+  }
+  .subtitle {
+    color: rgba(200,169,106,0.6);
+    font-size: 13px;
+    letter-spacing: 3px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 900px;
+  }
+  .card {
+    background: rgba(250,247,244,0.05);
+    border: 1px solid rgba(200,169,106,0.2);
+    border-radius: 16px;
+    padding: 20px;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .card:hover {
+    background: rgba(200,169,106,0.1);
+    border-color: rgba(200,169,106,0.4);
+    transform: translateY(-2px);
+  }
+  .card-num {
+    font-size: 11px;
+    color: rgba(200,169,106,0.5);
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .card-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: #FAF2E8;
+    margin-bottom: 4px;
+  }
+  .card-desc {
+    font-size: 12px;
+    color: rgba(250,242,232,0.5);
+  }
+  .tag {
+    display: inline-block;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 8px;
+    margin-top: 8px;
+  }
+  .tag-new { background: rgba(200,169,106,0.2); color: #C8A96A; }
+  .tag-mod { background: rgba(100,160,100,0.2); color: #7AAA7A; }
+  .tag-same { background: rgba(150,130,110,0.2); color: #9A8A7A; }
+</style>
+</head>
+<body>
+  <h1>爱影AI · V1.0.5 原型导航</h1>
+  <div class="subtitle">HTML PROTOTYPE · 15 PAGES · 在线演示</div>
+  <div class="grid">
+
+    <a class="card" href="page-01-home-couple.html">
+      <div class="card-num">PAGE 01</div>
+      <div class="card-title">🏠 首页·情侣婚纱照</div>
+      <div class="card-desc">今日热门 → 场景套餐一键出片</div>
+      <span class="tag tag-mod">已修改</span>
+    </a>
+
+    <a class="card" href="page-02-home-personal.html">
+      <div class="card-num">PAGE 02</div>
+      <div class="card-title">🏠 首页·个人写真</div>
+      <div class="card-desc">保持不变</div>
+      <span class="tag tag-same">不变</span>
+    </a>
+
+    <a class="card" href="page-03-template-couple.html">
+      <div class="card-num">PAGE 03</div>
+      <div class="card-title">✨ 情侣模板列表</div>
+      <div class="card-desc">右上角加三点切换 情侣套餐/个人写真套餐/场景套餐</div>
+      <span class="tag tag-mod">已修改</span>
+    </a>
+
+    <a class="card" href="page-04-template-personal.html">
+      <div class="card-num">PAGE 04</div>
+      <div class="card-title">✨ 个人写真模板列表</div>
+      <div class="card-desc">右上角加三点切换 情侣套餐/个人写真套餐/场景套餐</div>
+      <span class="tag tag-mod">已修改</span>
+    </a>
+
+    <a class="card" href="page-05-package.html">
+      <div class="card-num">PAGE 05</div>
+      <div class="card-title">📦 场景套餐一键出片页</div>
+      <div class="card-desc">三点切换 + 套餐卡片列表 + 底部确认 → 跳转页8</div>
+      <span class="tag tag-new">🆕 新增</span>
+    </a>
+
+    <a class="card" href="page-06-settings-couple.html">
+      <div class="card-num">PAGE 06</div>
+      <div class="card-title">⚙️ 情侣参数设置页</div>
+      <div class="card-desc">第一卡片 = 页3所选模板，维度提示词情侣专属</div>
+      <span class="tag tag-mod">已修改</span>
+    </a>
+
+    <a class="card" href="page-07-settings-personal.html">
+      <div class="card-num">PAGE 07</div>
+      <div class="card-title">⚙️ 个人写真参数设置页</div>
+      <div class="card-desc">第一卡片 = 页4所选模板，维度提示词个人专属</div>
+      <span class="tag tag-mod">已修改</span>
+    </a>
+
+    <a class="card" href="page-08-upload.html">
+      <div class="card-num">PAGE 08</div>
+      <div class="card-title">📤 上传照片页</div>
+      <div class="card-desc">情侣/个人写真通用上传 → 跳转页9</div>
+      <span class="tag tag-same">基本不变</span>
+    </a>
+
+    <a class="card" href="page-09-generating.html">
+      <div class="card-num">PAGE 09</div>
+      <div class="card-title">⏳ 生成中页</div>
+      <div class="card-desc">保持不变</div>
+      <span class="tag tag-same">不变</span>
+    </a>
+
+    <a class="card" href="page-10-result.html">
+      <div class="card-num">PAGE 10</div>
+      <div class="card-title">🎉 结果页</div>
+      <div class="card-desc">区分情侣/个人/场景套餐三种模板</div>
+      <span class="tag tag-mod">已修改</span>
+    </a>
+
+    <a class="card" href="page-11-album.html">
+      <div class="card-num">PAGE 11</div>
+      <div class="card-title">📚 相册下单页</div>
+      <div class="card-desc">保持不变</div>
+      <span class="tag tag-same">不变</span>
+    </a>
+
+    <a class="card" href="page-12-error.html">
+      <div class="card-num">PAGE 12</div>
+      <div class="card-title">⚠️ 异常状态页</div>
+      <div class="card-desc">保持不变（可扩展异常类型）</div>
+      <span class="tag tag-same">不变</span>
+    </a>
+
+    <a class="card" href="page-13-works.html">
+      <div class="card-num">PAGE 13</div>
+      <div class="card-title">🖼 作品页</div>
+      <div class="card-desc">历史生成照片网格展示</div>
+      <span class="tag tag-new">🆕 新增</span>
+    </a>
+
+    <a class="card" href="page-14-my.html">
+      <div class="card-num">PAGE 14</div>
+      <div class="card-title">👤 我的页</div>
+      <div class="card-desc">标准微信小程序个人中心风格</div>
+      <span class="tag tag-new">🆕 新增</span>
+    </a>
+
+  </div>
+</body>
+</html>

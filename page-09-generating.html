@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>爱影AI · 生成中</title><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,'PingFang SC','Hiragino Sans GB',sans-serif;background:#E8E0D8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px;gap:40px}
+.phone{width:390px;height:844px;background:#FAF7F4;border-radius:54px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(180,160,130,.25),0 0 0 10px #2A1F18,0 0 0 12px #3C2E25,0 30px 80px rgba(60,30,20,.35),inset 0 1px 0 rgba(255,255,255,.12);flex-shrink:0}
+.page-label{color:#6B5A4E;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;text-align:center;opacity:.8}
+.status-bar{height:54px;padding:14px 28px 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10}
+.status-time{font-size:15px;font-weight:600;color:#2C1F18}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:36px;background:#2A1F18;border-radius:0 0 22px 22px}
+.status-icons{display:flex;gap:6px;align-items:center}
+.status-icons svg{width:16px;height:16px;fill:#2C1F18}
+.center-area{height:calc(844px - 54px);display:flex;flex-direction:column;align-items:center;padding-top:60px}
+.progress-wrap{display:flex;flex-direction:column;align-items:center;margin-bottom:36px}
+.progress-ring{position:relative;width:140px;height:140px}
+.progress-ring svg{transform:rotate(-90deg)}
+.progress-ring-bg{stroke:rgba(200,169,106,.15);fill:none;stroke-width:6}
+.progress-ring-fill{stroke:#C8A96A;fill:none;stroke-width:6;stroke-linecap:round;stroke-dasharray:376;stroke-dashoffset:120;transition:stroke-dashoffset 1s ease}
+.progress-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.progress-pct{font-size:32px;font-weight:800;color:#1E1410;line-height:1}
+.progress-sec{font-size:11px;color:#B8A898;margin-top:3px}
+.status-title{font-size:18px;font-weight:800;color:#1E1410;margin-bottom:6px;letter-spacing:.5px}
+.status-sub{font-size:13px;color:#9A7A5A;margin-bottom:28px}
+.steps-container{width:280px;margin-bottom:28px}
+.step-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid rgba(210,195,175,.15)}
+.step-item:last-child{border-bottom:none}
+.step-icon{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0}
+.step-icon.done{background:linear-gradient(135deg,#C8A96A,#E8C98A);color:#2C1F18}
+.step-icon.active{background:#F0E8D8;border:2px solid #C8A96A;color:#C8A96A;animation:pulse 2s infinite}
+.step-icon.wait{background:#F5F0EA;color:#B8A898}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,169,106,.4)}50%{box-shadow:0 0 0 8px rgba(200,169,106,0)}}
+.step-text{flex:1}
+.step-name{font-size:13px;font-weight:700;color:#1E1410}
+.step-name.active{color:#C8A96A}
+.step-name.wait{color:#B8A898}
+.step-desc{font-size:11px;color:#B8A898;margin-top:1px}
+.tips-wrap{width:320px;padding:0 10px;margin-bottom:24px}
+.tip-card{background:linear-gradient(135deg,#FDF8F2,#FAF3EC);border-radius:14px;padding:14px 16px;border:1px solid rgba(200,169,106,.2)}
+.tip-label{font-size:10px;color:#C8A96A;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:4px}
+.tip-text{font-size:13px;color:#1E1410;line-height:1.5}
+.return-btn{height:40px;padding:0 28px;border-radius:20px;background:#fff;border:1px solid rgba(200,169,106,.4);color:#9A7A5A;font-size:14px;font-weight:600;display:flex;align-items:center;gap:6px;cursor:pointer}
+</style></head><body>
+<div class="page-label">生成中页</div>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="notch"></div>
+    <div class="status-icons">
+      <svg viewBox="0 0 16 16"><rect x="0" y="10" width="2.5" height="6" rx=".5"/><rect x="4" y="7" width="2.5" height="9" rx=".5"/><rect x="8" y="4" width="2.5" height="12" rx=".5"/><rect x="12" y="1" width="2.5" height="15" rx=".5"/></svg>
+      <svg viewBox="0 0 16 16"><path d="M8 12a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a5.5 5.5 0 0 1 4.2 1.9l-1.4 1.4A3.5 3.5 0 0 0 8 10a3.5 3.5 0 0 0-2.8 1.3L3.8 9.9A5.5 5.5 0 0 1 8 8zm0-4a9.5 9.5 0 0 1 7.2 3.3L13.8 8.7A7.5 7.5 0 0 0 8 6a7.5 7.5 0 0 0-5.8 2.7L.8 7.3A9.5 9.5 0 0 1 8 4z"/></svg>
+      <svg viewBox="0 0 22 12"><rect x="0" y="1" width="18" height="10" rx="2" stroke="#2C1F18" stroke-width="1.2" fill="none"/><rect x="19" y="4" width="2" height="4" rx="1" fill="#2C1F18"/><rect x="1.5" y="2.5" width="13" height="7" rx="1" fill="#2C1F18"/></svg>
+    </div>
+  </div>
+
+  <div class="center-area">
+    <div class="progress-wrap">
+      <div class="progress-ring">
+        <svg width="140" height="140">
+          <circle class="progress-ring-bg" cx="70" cy="70" r="60"/>
+          <circle class="progress-ring-fill" id="progressFill" cx="70" cy="70" r="60"/>
+        </svg>
+        <div class="progress-center">
+          <div class="progress-pct" id="progressPct">38%</div>
+          <div class="progress-sec">预计 28 秒</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status-title">AI 正在生成中…</div>
+    <div class="status-sub">马尔代夫海岛 · 韩式唯美风格</div>
+
+    <div class="steps-container">
+      <div class="step-item">
+        <div class="step-icon done" id="step1-icon">✓</div>
+        <div class="step-text"><div class="step-name" id="step1-name">人脸融合</div><div class="step-desc" id="step1-desc">已完成 · 用时 8 秒</div></div>
+      </div>
+      <div class="step-item">
+        <div class="step-icon active" id="step2-icon">2</div>
+        <div class="step-text"><div class="step-name active" id="step2-name">场景融合</div><div class="step-desc" id="step2-desc">进行中…</div></div>
+      </div>
+      <div class="step-item">
+        <div class="step-icon wait" id="step3-icon">3</div>
+        <div class="step-text"><div class="step-name wait" id="step3-name">光影渲染</div><div class="step-desc">等待中</div></div>
+      </div>
+      <div class="step-item">
+        <div class="step-icon wait" id="step4-icon">4</div>
+        <div class="step-text"><div class="step-name wait" id="step4-name">画质增强</div><div class="step-desc">等待中</div></div>
+      </div>
+    </div>
+
+    <div class="tips-wrap">
+      <div class="tip-card">
+        <div class="tip-label">💡 温馨提示</div>
+        <div class="tip-text">生成时间取决于照片复杂度和服务器繁忙程度，通常在 30 秒内完成，请保持网络连接。</div>
+      </div>
+    </div>
+
+    <button class="return-btn" onclick="history.back()">‹ 返回修改</button>
+  </div>
+</div>
+
+<script>
+// 模拟进度动画
+var progress = 38;
+var interval = setInterval(function() {
+  progress += Math.random() * 3;
+  if (progress >= 100) {
+    progress = 100;
+    clearInterval(interval);
+    setTimeout(function() { location.href = 'page-10-result.html'; }, 800);
+  }
+  document.getElementById('progressPct').textContent = Math.round(progress) + '%';
+  var circumference = 2 * Math.PI * 60; // r=60
+  var offset = circumference * (1 - progress / 100);
+  document.getElementById('progressFill').style.strokeDashoffset = offset;
+  document.getElementById('progressSec').textContent = '预计 ' + Math.max(1, Math.round((100 - progress) / 5)) + ' 秒';
+}, 400);
+</script>
+</body></html>

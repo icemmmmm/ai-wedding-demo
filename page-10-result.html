@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>爱影AI · 生成结果</title><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,'PingFang SC','Hiragino Sans GB',sans-serif;background:#E8E0D8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px;gap:40px}
+.phone{width:390px;height:844px;background:#FAF7F4;border-radius:54px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(180,160,130,.25),0 0 0 10px #2A1F18,0 0 0 12px #3C2E25,0 30px 80px rgba(60,30,20,.35),inset 0 1px 0 rgba(255,255,255,.12);flex-shrink:0}
+.page-label{color:#6B5A4E;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;text-align:center;opacity:.8}
+.status-bar{height:54px;padding:14px 28px 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10}
+.status-time{font-size:15px;font-weight:600;color:#2C1F18}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:36px;background:#2A1F18;border-radius:0 0 22px 22px}
+.status-icons{display:flex;gap:6px;align-items:center}
+.status-icons svg{width:16px;height:16px;fill:#2C1F18}
+.nav-bar{padding:14px 24px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(210,190,160,.2)}
+.back-btn{color:#9A7A5A;font-size:20px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.page-title{font-size:18px;font-weight:800;color:#1E1410;letter-spacing:.5px}
+.success-badge{display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,#F0F7F0,#E8F5E8);border:1px solid rgba(80,160,100,.2);border-radius:14px;padding:5px 12px;font-size:12px;color:#50A064;font-weight:700}
+.scroll-area{height:calc(844px - 54px - 52px - 80px);overflow-y:auto;scrollbar-width:none;padding:0}
+.scroll-area::-webkit-scrollbar{display:none}
+.section-title{padding:16px 24px 10px;font-size:14px;font-weight:700;color:#1E1410;letter-spacing:.3px}
+.result-grid{padding:0 24px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result-card{border-radius:14px;overflow:hidden;background:#fff;box-shadow:0 3px 14px rgba(0,0,0,.08);border:1px solid rgba(210,195,175,.2);cursor:pointer;transition:all .2s ease}
+.result-card:active{transform:scale(.97);box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.result-cover{height:180px;position:relative;overflow:hidden}
+.result-badge{position:absolute;top:8px;right:8px;background:rgba(200,169,106,.9);color:#fff;font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px}
+.result-card-name{font-size:13px;font-weight:700;color:#1E1410;padding:8px 10px}
+.result-card-meta{font-size:11px;color:#B8A898;padding:0 10px 10px}
+
+/* 结果风格覆盖（情侣：浪漫暖调）*/
+.result-cover-1{background:linear-gradient(160deg,#EDE5D8,#D4C4B0,#E8D8C8);position:relative}
+.result-cover-2{background:linear-gradient(160deg,#4A90C8,#7ABCE8,#A8D8F0);position:relative}
+.result-cover-3{background:linear-gradient(160deg,#2A6A3A,#4A9A5A,#7ACA8A);position:relative}
+.result-cover-4{background:linear-gradient(160deg,#8A6040,#C8A060,#E8C880);position:relative}
+
+/* 个人写真风格覆盖（冷调高级）*/
+.result-cover-p1{background:linear-gradient(160deg,#2A3A5A,#4A5870,#8090A8);position:relative}
+.result-cover-p2{background:linear-gradient(160deg,#4A3060,#7A5A9A,#B89ACA);position:relative}
+
+/* 场景套餐风格 */
+.result-cover-s1{background:linear-gradient(160deg,#4A90C8,#7ABCE8);position:relative}
+.result-cover-s2{background:linear-gradient(160deg,#8AAE6A,#C8E8A0);position:relative}
+
+.album-card{margin:14px 24px 0;background:linear-gradient(135deg,#FAF3EC,#F5EDE4);border-radius:18px;padding:18px;border:1.5px solid rgba(200,169,106,.5);position:relative;overflow:hidden}
+.album-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#C8A96A,#E8C98A,#C8A96A)}
+.album-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:12px}
+.album-title{font-size:15px;font-weight:800;color:#1E1410}
+.album-sub{font-size:12px;color:#8A7A6A;margin-top:2px}
+.album-price{font-size:18px;font-weight:800;background:linear-gradient(135deg,#C8A96A,#E8C98A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.album-features{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.album-feature{background:rgba(200,169,106,.12);border-radius:8px;padding:5px 10px;font-size:11px;color:#7A5A3A;font-weight:600}
+.album-btn{width:100%;height:42px;border-radius:21px;background:linear-gradient(135deg,#2C2018,#6A4A30,#9A7050);color:#FAF2E8;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:.5px;border:none;cursor:pointer;position:relative;overflow:hidden}
+.album-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,106,.9),rgba(232,201,138,.9),transparent)}
+.actions{padding:12px 24px 0;display:flex;gap:8px}
+.action-btn{flex:1;height:46px;border-radius:23px;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;border:none;transition:all .2s ease}
+.action-primary{background:linear-gradient(135deg,#2C2018,#6A4A30,#9A7050);color:#FAF2E8}
+.action-secondary{background:#fff;border:1px solid rgba(200,169,106,.4);color:#9A7A5A}
+</style></head><body>
+<div class="page-label">结果页</div>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="notch"></div>
+    <div class="status-icons">
+      <svg viewBox="0 0 16 16"><rect x="0" y="10" width="2.5" height="6" rx=".5"/><rect x="4" y="7" width="2.5" height="9" rx=".5"/><rect x="8" y="4" width="2.5" height="12" rx=".5"/><rect x="12" y="1" width="2.5" height="15" rx=".5"/></svg>
+      <svg viewBox="0 0 16 16"><path d="M8 12a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a5.5 5.5 0 0 1 4.2 1.9l-1.4 1.4A3.5 3.5 0 0 0 8 10a3.5 3.5 0 0 0-2.8 1.3L3.8 9.9A5.5 5.5 0 0 1 8 8zm0-4a9.5 9.5 0 0 1 7.2 3.3L13.8 8.7A7.5 7.5 0 0 0 8 6a7.5 7.5 0 0 0-5.8 2.7L.8 7.3A9.5 9.5 0 0 1 8 4z"/></svg>
+      <svg viewBox="0 0 22 12"><rect x="0" y="1" width="18" height="10" rx="2" stroke="#2C1F18" stroke-width="1.2" fill="none"/><rect x="19" y="4" width="2" height="4" rx="1" fill="#2C1F18"/><rect x="1.5" y="2.5" width="13" height="7" rx="1" fill="#2C1F18"/></svg>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <div class="back-btn" onclick="history.back()">←</div>
+    <div class="page-title">生成结果</div>
+    <div class="success-badge">✓ 生成成功</div>
+  </div>
+
+  <div class="scroll-area">
+    <div class="section-title">🌟 本次生成 · 马尔代夫海岛套餐 · 韩式唯美风格</div>
+
+    <div class="result-grid">
+      <!-- 结果1：韩式暖调 -->
+      <div class="result-card">
+        <div class="result-cover result-cover-1">
+          <svg width="100%" height="180" viewBox="0 0 195 180">
+            <rect width="195" height="180" fill="#EDE5D8"/>
+            <ellipse cx="55" cy="80" rx="18" ry="18" fill="#9A8878" opacity="0.8"/>
+            <path d="M35 102 Q55 92 75 102 L80 175 Q55 185 30 175 Z" fill="#D4C0B0" opacity="0.9"/>
+            <path d="M28 155 Q55 145 80 155 L85 180 Q55 188 28 180 Z" fill="#E8D4C4" opacity="0.95"/>
+            <ellipse cx="115" cy="75" rx="15" ry="16" fill="#8A7868" opacity="0.8"/>
+            <path d="M97 96 Q115 86 133 96 L137 170 Q115 180 93 170 Z" fill="#C0AE9C" opacity="0.9"/>
+            <circle cx="60" cy="120" r="10" fill="#E8C0C8" opacity="0.7"/>
+            <circle cx="67" cy="113" r="7" fill="#F0D0D8" opacity="0.7"/>
+            <path d="M0 140 Q50 130 100 140 Q150 150 195 140 L195 180 L0 180Z" fill="rgba(154,188,212,0.3)"/>
+            <path d="M0 155 Q50 148 100 155 Q150 162 195 155 L195 180 L0 180Z" fill="rgba(154,188,212,0.2)"/>
+          </svg>
+          <div class="result-badge">韩式唯美</div>
+        </div>
+        <div class="result-card-name">韩式海岛浪漫</div>
+        <div class="result-card-meta">4K · 超清画质</div>
+      </div>
+
+      <!-- 结果2：海景 -->
+      <div class="result-card">
+        <div class="result-cover result-cover-2">
+          <svg width="100%" height="180" viewBox="0 0 195 180">
+            <rect width="195" height="180" fill="#4A90C8"/>
+            <path d="M0 120 Q50 110 100 120 Q150 130 195 120 L195 180 L0 180Z" fill="rgba(255,255,255,0.3)"/>
+            <path d="M0 135 Q50 128 100 135 Q150 142 195 135 L195 180 L0 180Z" fill="rgba(255,255,255,0.2)"/>
+            <ellipse cx="70" cy="88" rx="18" ry="18" fill="#9A8878" opacity="0.8"/>
+            <path d="M50 110 Q70 100 90 110 L94 170 Q70 180 46 170 Z" fill="#F0E8E0" opacity="0.95"/>
+            <ellipse cx="120" cy="85" rx="16" ry="17" fill="#8A7868" opacity="0.8"/>
+            <path d="M102 106 Q120 96 138 106 L140 168 Q120 176 100 168 Z" fill="#D4C8B8" opacity="0.9"/>
+            <circle cx="25" cy="30" r="20" fill="rgba(255,220,100,0.8)"/>
+          </svg>
+          <div class="result-badge">海景浪漫</div>
+        </div>
+        <div class="result-card-name">海岛夕阳</div>
+        <div class="result-card-meta">4K · 电影级</div>
+      </div>
+
+      <!-- 结果3：法式 -->
+      <div class="result-card">
+        <div class="result-cover result-cover-s2">
+          <svg width="100%" height="180" viewBox="0 0 195 180">
+            <rect width="195" height="180" fill="#8AAE6A"/>
+            <rect x="60" y="60" width="75" height="80" fill="rgba(180,150,100,0.7)"/>
+            <polygon points="60,60 97,35 135,60" fill="rgba(160,120,80,0.8)"/>
+            <ellipse cx="30" cy="130" rx="25" ry="12" fill="rgba(100,160,80,0.5)"/>
+            <ellipse cx="165" cy="125" rx="22" ry="14" fill="rgba(100,160,80,0.5)"/>
+            <ellipse cx="85" cy="100" rx="8" ry="8" fill="rgba(60,40,30,0.5)"/>
+            <path d="M76 112 Q85 104 94 112 L98 155 Q85 160 72 155 Z" fill="rgba(180,140,100,0.6)"/>
+          </svg>
+          <div class="result-badge">法式庄园</div>
+        </div>
+        <div class="result-card-name">庄园邂逅</div>
+        <div class="result-card-meta">4K · 唯美</div>
+      </div>
+
+      <!-- 结果4：夜景 -->
+      <div class="result-card">
+        <div class="result-cover result-cover-4">
+          <svg width="100%" height="180" viewBox="0 0 195 180">
+            <rect width="195" height="180" fill="#2A2018"/>
+            <circle cx="30" cy="20" r="2" fill="rgba(255,255,200,0.9)"/>
+            <circle cx="80" cy="15" r="1.5" fill="rgba(255,255,200,0.8)"/>
+            <circle cx="130" cy="25" r="2" fill="rgba(255,255,200,0.7)"/>
+            <circle cx="160" cy="10" r="1" fill="rgba(255,255,200,0.6)"/>
+            <circle cx="100" cy="8" r="2.5" fill="rgba(255,240,180,0.9)"/>
+            <rect x="20" y="100" width="155" height="80" fill="rgba(40,30,60,0.8)"/>
+            <rect x="30" y="108" width="10" height="22" fill="rgba(255,220,100,0.6)"/>
+            <rect x="50" y="103" width="10" height="27" fill="rgba(255,220,100,0.5)"/>
+            <rect x="130" y="106" width="10" height="24" fill="rgba(255,220,100,0.6)"/>
+            <ellipse cx="75" cy="140" rx="8" ry="8" fill="rgba(0,0,0,0.7)"/>
+            <path d="M66 150 Q75 142 84 150 L87 175 Q75 180 63 175 Z" fill="rgba(0,0,0,0.6)"/>
+          </svg>
+          <div class="result-badge">夜景璀璨</div>
+        </div>
+        <div class="result-card-name">外滩夜景</div>
+        <div class="result-card-meta">4K · 电影感</div>
+      </div>
+    </div>
+
+    <div class="album-card">
+      <div class="album-header">
+        <div>
+          <div class="album-title">📚 定制相册 · 实物纪念</div>
+          <div class="album-sub">高清冲印 · 精修装裱 · 顺丰包邮</div>
+        </div>
+        <div class="album-price">¥299</div>
+      </div>
+      <div class="album-features">
+        <span class="album-feature">12寸皮质</span>
+        <span class="album-feature">20页入册</span>
+        <span class="album-feature">PVC防护</span>
+        <span class="album-feature">赠礼盒</span>
+      </div>
+      <button class="album-btn">立即下单定制 ›</button>
+    </div>
+
+    <div class="actions">
+      <button class="action-btn action-secondary">💾 保存全部</button>
+      <button class="action-btn action-primary">🔄 再次生成</button>
+    </div>
+    <div style="height:20px"></div>
+  </div>
+</div>
+</body></html>

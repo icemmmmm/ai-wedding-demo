@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>爱影AI · 相册下单页</title><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,'PingFang SC','Hiragino Sans GB',sans-serif;background:#E8E0D8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px;gap:40px}
+.phone{width:390px;height:844px;background:#FAF7F4;border-radius:54px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(180,160,130,.25),0 0 0 10px #2A1F18,0 0 0 12px #3C2E25,0 30px 80px rgba(60,30,20,.35),inset 0 1px 0 rgba(255,255,255,.12);flex-shrink:0}
+.page-label{color:#6B5A4E;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;text-align:center;opacity:.8}
+.status-bar{height:54px;padding:14px 28px 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10}
+.status-time{font-size:15px;font-weight:600;color:#2C1F18}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:36px;background:#2A1F18;border-radius:0 0 22px 22px}
+.status-icons{display:flex;gap:6px;align-items:center}
+.status-icons svg{width:16px;height:16px;fill:#2C1F18}
+.nav-bar{padding:14px 24px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(210,190,160,.2)}
+.back-btn{color:#9A7A5A;font-size:20px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.page-title{font-size:18px;font-weight:800;color:#1E1410;letter-spacing:.5px}
+.scroll-area{height:calc(844px - 54px - 52px - 80px);overflow-y:auto;scrollbar-width:none}
+.scroll-area::-webkit-scrollbar{display:none}
+.works-scroll{padding:12px 24px 14px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.works-scroll::-webkit-scrollbar{display:none}
+.work-thumb{width:72px;height:90px;border-radius:10px;overflow:hidden;flex-shrink:0;border:2px solid #C8A96A;box-shadow:0 2px 8px rgba(200,169,106,.25)}
+.work-thumb img{width:100%;height:100%;object-fit:cover}
+.section-title{padding:14px 24px 10px;font-size:14px;font-weight:700;color:#1E1410}
+.spec-section{padding:0 24px;margin-bottom:4px}
+.spec-card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid rgba(210,195,175,.2);margin-bottom:10px}
+.spec-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.spec-row:last-child{margin-bottom:0}
+.spec-label{font-size:13px;color:#6B5A4E}
+.spec-value{font-size:13px;font-weight:700;color:#1E1410}
+.spec-options{display:flex;gap:8px;flex-wrap:wrap}
+.spec-opt{padding:7px 14px;border-radius:10px;font-size:13px;font-weight:600;border:1px solid rgba(200,169,106,.3);background:#F5EFE8;color:#8A6A4A;cursor:pointer;transition:all .2s ease}
+.spec-opt.active{background:linear-gradient(135deg,#C8A96A,#E8C98A);color:#2C1F18;border-color:#C8A96A;box-shadow:0 2px 8px rgba(200,169,106,.25)}
+.spec-opt:active{transform:scale(.95)}
+.form-section{padding:0 24px}
+.form-card{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid rgba(210,195,175,.2)}
+.form-row{display:flex;align-items:flex-start;gap:10px;padding:12px 0;border-bottom:1px solid rgba(210,195,175,.1)}
+.form-row:last-child{border-bottom:none}
+.form-icon{font-size:18px;margin-top:2px}
+.form-content{flex:1}
+.form-label{font-size:11px;color:#B8A898;margin-bottom:4px;letter-spacing:.5px}
+.form-input{font-size:14px;color:#1E1410;border:none;outline:none;width:100%;background:transparent}
+.form-input::placeholder{color:#C8C0B8}
+.bottom-bar{position:absolute;bottom:0;left:0;right:0;padding:10px 24px 28px;background:rgba(250,247,244,.97);backdrop-filter:blur(20px);border-top:1px solid rgba(210,190,160,.3)}
+.price-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.price-label{font-size:13px;color:#6B5A4E}
+.price-value{font-size:22px;font-weight:800;background:linear-gradient(135deg,#C8A96A,#E8C98A);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.bottom-btn{width:100%;height:52px;border-radius:26px;background:linear-gradient(135deg,#2C2018,#6A4A30,#9A7050);color:#FAF2E8;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;letter-spacing:1px;border:none;cursor:pointer;position:relative;overflow:hidden}
+.bottom-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,106,.9),rgba(232,201,138,1),rgba(200,169,106,.9),transparent)}
+</style></head><body>
+<div class="page-label">相册下单页</div>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="notch"></div>
+    <div class="status-icons">
+      <svg viewBox="0 0 16 16"><rect x="0" y="10" width="2.5" height="6" rx=".5"/><rect x="4" y="7" width="2.5" height="9" rx=".5"/><rect x="8" y="4" width="2.5" height="12" rx=".5"/><rect x="12" y="1" width="2.5" height="15" rx=".5"/></svg>
+      <svg viewBox="0 0 16 16"><path d="M8 12a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a5.5 5.5 0 0 1 4.2 1.9l-1.4 1.4A3.5 3.5 0 0 0 8 10a3.5 3.5 0 0 0-2.8 1.3L3.8 9.9A5.5 5.5 0 0 1 8 8zm0-4a9.5 9.5 0 0 1 7.2 3.3L13.8 8.7A7.5 7.5 0 0 0 8 6a7.5 7.5 0 0 0-5.8 2.7L.8 7.3A9.5 9.5 0 0 1 8 4z"/></svg>
+      <svg viewBox="0 0 22 12"><rect x="0" y="1" width="18" height="10" rx="2" stroke="#2C1F18" stroke-width="1.2" fill="none"/><rect x="19" y="4" width="2" height="4" rx="1" fill="#2C1F18"/><rect x="1.5" y="2.5" width="13" height="7" rx="1" fill="#2C1F18"/></svg>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <div class="back-btn" onclick="history.back()">←</div>
+    <div class="page-title">定制相册</div>
+    <div style="width:30px"></div>
+  </div>
+
+  <div class="scroll-area">
+    <div class="section-title">📸 已选作品</div>
+    <div class="works-scroll">
+      <div class="work-thumb"><svg width="72" height="90" viewBox="0 0 72 90"><rect width="72" height="90" fill="#EDE5D8"/><ellipse cx="36" cy="45" rx="12" ry="12" fill="#9A8878" opacity="0.8"/><path d="M24 60 Q36 54 48 60 L50 88 Q36 92 22 88 Z" fill="#D4C0B0" opacity="0.9"/></svg></div>
+      <div class="work-thumb"><svg width="72" height="90" viewBox="0 0 72 90"><rect width="72" height="90" fill="#4A90C8"/><path d="M0 65 Q18 60 36 65 Q54 70 72 65 L72 90 L0 90Z" fill="rgba(255,255,255,0.3)"/><ellipse cx="36" cy="50" rx="10" ry="10" fill="#9A8878" opacity="0.8"/><path d="M26 62 Q36 56 46 62 L48 88 Q36 92 24 88 Z" fill="#F0E8E0" opacity="0.95"/></svg></div>
+      <div class="work-thumb"><svg width="72" height="90" viewBox="0 0 72 90"><rect width="72" height="90" fill="#2A2018"/><circle cx="18" cy="12" r="2" fill="rgba(255,255,200,0.8)"/><rect x="10" y="50" width="52" height="40" fill="rgba(60,50,80,0.8)"/><ellipse cx="36" cy="70" rx="6" ry="6" fill="rgba(0,0,0,0.6)"/></svg></div>
+    </div>
+
+    <div class="section-title">📋 规格选择</div>
+    <div class="spec-section">
+      <div class="spec-card">
+        <div class="spec-row">
+          <span class="spec-label">相册尺寸</span>
+          <span class="spec-value">12 寸</span>
+        </div>
+        <div class="spec-options">
+          <div class="spec-opt active">12 寸</div>
+          <div class="spec-opt">10 寸</div>
+          <div class="spec-opt">8 寸</div>
+        </div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-row">
+          <span class="spec-label">封面材质</span>
+          <span class="spec-value">PVC 透明封面</span>
+        </div>
+        <div class="spec-options">
+          <div class="spec-opt active">PVC 透明</div>
+          <div class="spec-opt">皮质</div>
+          <div class="spec-opt">水晶</div>
+        </div>
+      </div>
+      <div class="spec-card">
+        <div class="spec-row">
+          <span class="spec-label">页数</span>
+          <span class="spec-value">20 页</span>
+        </div>
+        <div class="spec-options">
+          <div class="spec-opt active">20 页</div>
+          <div class="spec-opt">16 页</div>
+          <div class="spec-opt">24 页</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">🏠 收货信息</div>
+    <div class="form-section">
+      <div class="form-card">
+        <div class="form-row">
+          <div class="form-icon">👤</div>
+          <div class="form-content">
+            <div class="form-label">收货人</div>
+            <input class="form-input" placeholder="请输入收货人姓名" value="李小姐">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-icon">📱</div>
+          <div class="form-content">
+            <div class="form-label">联系电话</div>
+            <input class="form-input" placeholder="请输入手机号码" value="138****8888">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-icon">📍</div>
+          <div class="form-content">
+            <div class="form-label">收货地址</div>
+            <input class="form-input" placeholder="省 / 市 / 区 / 详细地址" value="上海市浦东新区陆家嘴环路1000号">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="price-row">
+      <span class="price-label">合计</span>
+      <span class="price-value">¥299</span>
+    </div>
+    <button class="bottom-btn">提交订单 ›</button>
+  </div>
+</div>
+</body></html>

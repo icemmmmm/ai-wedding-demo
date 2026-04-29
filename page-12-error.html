@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>爱影AI · 异常状态页</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased }
+    body {
+      font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+      background: #E8E0D8;
+      min-height: 100vh;
+      padding: 30px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { color: #2C1F18; font-size: 18px; margin-bottom: 6px; }
+    .subtitle { color: #9A7A5A; font-size: 12px; margin-bottom: 20px; }
+    .phone {
+      width: 390px;
+      height: 844px;
+      background: #FAF7F4;
+      border-radius: 54px;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 0 0 1px rgba(180,160,130,.25), 0 0 0 10px #2A1F18, 0 0 0 12px #3C2E25, 0 30px 80px rgba(60,30,20,.35);
+      flex-shrink: 0;
+    }
+    .phone::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 126px; height: 36px;
+      background: #2A1F18;
+      border-radius: 0 0 22px 22px;
+      z-index: 50;
+    }
+    .status-bar {
+      height: 54px;
+      padding: 14px 28px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: relative;
+      z-index: 10;
+    }
+    .status-time { font-size: 15px; font-weight: 600; color: #2C1F18; }
+    .status-icons { display: flex; gap: 6px; }
+
+    .state-selector {
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      max-width: 600px;
+    }
+    .state-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 12px;
+      border-radius: 16px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all .2s;
+      background: #fff;
+      color: #6B5A4E;
+    }
+    .state-btn:hover { border-color: #C8A96A; }
+    .state-btn.active {
+      background: linear-gradient(135deg, #2C1F18, #6A4A30);
+      color: #FAF2E8;
+    }
+    .state-dot { width: 6px; height: 6px; border-radius: 50%; }
+
+    /* Modal */
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(44,32,24,.6);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 40px;
+    }
+    .modal-card {
+      background: #FAF7F4;
+      border-radius: 24px;
+      width: 100%;
+      max-width: 280px;
+      overflow: hidden;
+      box-shadow: 0 20px 60px rgba(44,32,24,.3);
+    }
+    .error-icon {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 24px auto 14px;
+    }
+    .error-icon.red { background: linear-gradient(135deg, #FEE2E2, #FECACA); }
+    .error-icon.orange { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
+    .error-icon.gray { background: linear-gradient(135deg, #E5E7EB, #D1D5DB); }
+    .modal-title { font-size: 17px; font-weight: 800; color: #1E1410; text-align: center; margin-bottom: 8px; }
+    .modal-sub { font-size: 13px; color: #9A7A5A; text-align: center; line-height: 1.5; padding: 0 20px; margin-bottom: 18px; }
+    .modal-sub strong { color: #C8A96A; }
+    .divider { height: 1px; background: rgba(210,190,160,.3); }
+    .actions { padding: 14px 18px 20px; display: flex; flex-direction: column; gap: 8px; }
+    .btn {
+      width: 100%; height: 44px;
+      border-radius: 22px;
+      font-size: 13px; font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: none; cursor: pointer;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #2C1F18, #6A4A30, #9A7050);
+      color: #FAF2E8;
+      position: relative; overflow: hidden;
+    }
+    .btn-primary::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(200,169,106,.9), rgba(232,201,138,1), rgba(200,169,106,.9), transparent);
+    }
+    .btn-secondary {
+      background: #F5F0EB;
+      border: 1px solid rgba(200,169,106,.3);
+      color: #6B5A4E;
+    }
+    .btn-danger {
+      background: linear-gradient(135deg, #FEE2E2, #FECACA);
+      color: #DC2626;
+      border-color: rgba(220,38,38,.3);
+    }
+
+    /* Quota card */
+    .quota-card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 16px;
+      margin: 14px 18px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      border: 1px solid rgba(210,195,175,.3);
+    }
+    .quota-icon {
+      width: 44px; height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #FEF3C7, #FDE68A);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 10px; font-size: 22px;
+    }
+    .quota-num { font-size: 26px; font-weight: 800; color: #DC2626; text-align: center; }
+    .quota-desc { font-size: 11px; color: #9A7A5A; text-align: center; margin-top: 4px; }
+    .quota-tip { font-size: 10px; color: #B8A898; text-align: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid rgba(210,190,160,.2); }
+
+    /* Tips */
+    .tips-box { margin: 14px 18px; padding: 12px; background: #FEF9F6; border-radius: 12px; border: 1px solid rgba(200,169,106,.2); }
+    .tip-item { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #6B5A4E; margin-bottom: 6px; }
+    .tip-item:last-child { margin-bottom: 0; }
+    .tip-icon { width: 20px; height: 20px; border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 12px; flex-shrink: 0; }
+    .tip-icon.green { background: #DCFCE7; }
+    .tip-icon.red { background: #FEE2E2; }
+    .tip-icon.orange { background: #FEF3C7; }
+
+    /* Pay icons */
+    .pay-icons { display: flex; gap: 10px; justify-content: center; margin: 14px 18px; }
+    .pay-icon { width: 44px; height: 44px; border-radius: 10px; background: #fff; border: 1px solid rgba(210,190,160,.3); display: flex; align-items: center; justify-content: center; font-size: 22px; box-shadow: 0 2px 6px rgba(0,0,0,.05); }
+
+    /* Order ID */
+    .order-id { font-size: 10px; color: #B8A898; text-align: center; padding-bottom: 14px; }
+
+    /* Spinner */
+    .spinner { width: 56px; height: 56px; border-radius: 50%; border: 4px solid rgba(200,169,106,.2); border-top-color: #C8A96A; animation: spin 1.5s linear infinite; margin: 20px auto 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Full page */
+    .fullpage {
+      position: absolute; inset: 0;
+      background: #FAF7F4;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      padding: 40px 24px;
+    }
+    .fp-icon { width: 90px; height: 90px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 44px; margin-bottom: 20px; }
+    .fp-title { font-size: 20px; font-weight: 800; color: #1E1410; margin-bottom: 8px; }
+    .fp-desc { font-size: 13px; color: #9A7A5A; text-align: center; line-height: 1.5; margin-bottom: 20px; }
+    .fp-actions { display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 240px; }
+    .error-code { font-size: 10px; color: #B8A898; margin-top: 20px; }
+
+    /* Network error icon */
+    .net-icon {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #FEE2E2, #FECACA);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 36px; margin: 20px auto;
+      position: relative;
+    }
+    .net-icon::after {
+      content: '';
+      position: absolute; inset: -6px;
+      border-radius: 50%;
+      border: 2px dashed rgba(220,38,38,.3);
+      animation: spin 10s linear infinite;
+    }
+
+    /* 扩展预留提示 */
+    .extensible-note {
+      margin-top: 16px;
+      font-size: 11px;
+      color: #9A7A5A;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<h1>爱影AI · 异常状态页</h1>
+<p class="subtitle">页12 · 异常状态 · 可扩展 · 点击切换不同状态演示</p>
+
+<div class="state-selector">
+  <button class="state-btn active" onclick="show(0)"><span class="state-dot" style="background:#DC2626"></span>上传失败</button>
+  <button class="state-btn" onclick="show(1)"><span class="state-dot" style="background:#F59E0B"></span>人脸识别失败</button>
+  <button class="state-btn" onclick="show(2)"><span class="state-dot" style="background:#DC2626"></span>生成失败</button>
+  <button class="state-btn" onclick="show(3)"><span class="state-dot" style="background:#F59E0B"></span>生成超时</button>
+  <button class="state-btn" onclick="show(4)"><span class="state-dot" style="background:#6B7280"></span>额度用尽</button>
+  <button class="state-btn" onclick="show(5)"><span class="state-dot" style="background:#DC2626"></span>支付失败</button>
+  <button class="state-btn" onclick="show(6)"><span class="state-dot" style="background:#6B7280"></span>登录过期</button>
+  <button class="state-btn" onclick="show(7)"><span class="state-dot" style="background:#DC2626"></span>网络异常</button>
+</div>
+
+<div class="phone" id="frame">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="status-icons">
+      <svg width="16" height="16" fill="#2C1F18">
+        <rect x="0" y="10" width="2.5" height="6" rx=".5"/>
+        <rect x="4" y="7" width="2.5" height="9" rx=".5"/>
+        <rect x="8" y="4" width="2.5" height="12" rx=".5"/>
+        <rect x="12" y="1" width="2.5" height="15" rx=".5"/>
+      </svg>
+      <svg width="16" height="16" fill="#2C1F18">
+        <path d="M8 12a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a5.5 5.5 0 0 1 4.2 1.9l-1.4 1.4A3.5 3.5 0 0 0 8 10a3.5 3.5 0 0 0-2.8 1.3L3.8 9.9A5.5 5.5 0 0 1 8 8z"/>
+      </svg>
+    </div>
+  </div>
+  <div id="content"></div>
+</div>
+
+<p class="extensible-note">📐 扩展预留：新增异常状态可继续在 pages 数组中追加，结构保持一致即可</p>
+
+<script>
+const pages = [
+  {
+    title: '上传失败',
+    type: 'modal',
+    body: `
+      <div class="error-icon red">⚠️</div>
+      <div class="modal-title">上传失败</div>
+      <div class="modal-sub">网络连接不稳定，图片上传失败<br>请检查网络后重新上传</div>
+      <div class="divider"></div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="alert('重新上传')">重新上传</button>
+        <button class="btn btn-secondary" onclick="alert('返回')">返回修改</button>
+      </div>`
+  },
+  {
+    title: '人脸识别失败',
+    type: 'modal',
+    body: `
+      <div class="error-icon orange">👤</div>
+      <div class="modal-title">未检测到人脸</div>
+      <div class="modal-sub">当前照片无法识别到清晰的人脸<br>建议上传正面免冠、五官清晰的照片</div>
+      <div class="tips-box">
+        <div class="tip-item"><div class="tip-icon green">✓</div><span>正面免冠照，五官清晰可见</span></div>
+        <div class="tip-item"><div class="tip-icon red">✕</div><span>侧脸、背影、被遮挡的照片</span></div>
+        <div class="tip-item"><div class="tip-icon orange">!</div><span>避免佩戴口罩、墨镜等遮挡物</span></div>
+      </div>
+      <div class="divider"></div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="alert('重新上传')">重新上传</button>
+        <button class="btn btn-secondary" onclick="alert('查看参考示例')">查看参考示例</button>
+      </div>`
+  },
+  {
+    title: '生成失败',
+    type: 'fullpage',
+    body: `
+      <div class="fp-icon" style="background:linear-gradient(135deg,#FEE2E2,#FECACA)">😔</div>
+      <div class="fp-title">生成失败</div>
+      <div style="display:flex;justify-content:center;margin-bottom:12px">
+        <div style="display:inline-flex;align-items:center;gap:4px;background:linear-gradient(135deg,#DCFCE7,#BBF7D0);border:1px solid rgba(34,197,94,.3);border-radius:16px;padding:5px 12px;font-size:11px;font-weight:600;color:#16A34A">✓ 已返还本次额度</div>
+      </div>
+      <div class="fp-desc">抱歉，AI生成过程中遇到了技术问题<br>您的1次免费额度已返还，可以重新尝试</div>
+      <div class="fp-actions">
+        <button class="btn btn-primary" onclick="location.href='page-09-generating.html'">重新生成</button>
+        <button class="btn btn-secondary" onclick="alert('联系客服')">联系客服</button>
+      </div>
+      <div class="error-code">错误码：GEN-5001</div>`
+  },
+  {
+    title: '生成超时',
+    type: 'modal',
+    body: `
+      <div class="spinner"></div>
+      <div class="modal-title">生成时间较长</div>
+      <div class="modal-sub">当前服务器繁忙，预计还需等待<br><strong>60-90秒</strong></div>
+      <div class="tips-box" style="justify-content:center;text-align:center">
+        <div class="tip-item" style="justify-content:center;font-size:12px">💡 生成过程中请保持网络连接<br>离开页面不影响后台继续生成</div>
+      </div>
+      <div class="divider"></div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="alert('继续等待')">继续等待</button>
+        <button class="btn btn-secondary" onclick="alert('稍后查看')">稍后查看结果</button>
+      </div>`
+  },
+  {
+    title: '额度用尽',
+    type: 'modal',
+    body: `
+      <div class="error-icon gray">📅</div>
+      <div class="modal-title">今日免费次数已用完</div>
+      <div class="quota-card">
+        <div class="quota-icon">📊</div>
+        <div class="quota-num">0 / 4</div>
+        <div class="quota-desc">今日剩余免费次数</div>
+        <div class="quota-tip">每日0点自动刷新</div>
+      </div>
+      <div class="divider"></div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="alert('购买次数包')">购买次数包继续生成</button>
+        <button class="btn btn-secondary" onclick="alert('查看次数包')">查看次数包详情</button>
+      </div>`
+  },
+  {
+    title: '支付失败',
+    type: 'modal',
+    body: `
+      <div class="error-icon red">💳</div>
+      <div class="modal-title">支付失败</div>
+      <div class="modal-sub">支付未能完成，订单已保留<br>请选择其他支付方式重试</div>
+      <div class="pay-icons">
+        <div class="pay-icon" title="微信支付">💚</div>
+        <div class="pay-icon" title="支付宝">💙</div>
+        <div class="pay-icon" title="银行卡">💳</div>
+      </div>
+      <div class="divider"></div>
+      <div class="actions">
+        <button class="btn btn-danger" onclick="alert('重新支付 ¥299')">重新支付 ¥299</button>
+        <button class="btn btn-secondary" onclick="alert('取消订单')">取消订单</button>
+      </div>
+      <div class="order-id">订单号：ALB2026040915234</div>`
+  },
+  {
+    title: '登录过期',
+    type: 'fullpage',
+    body: `
+      <div class="fp-icon" style="background:linear-gradient(135deg,#E5E7EB,#D1D5DB)">🔐</div>
+      <div class="fp-title">登录已过期</div>
+      <div class="fp-desc">您的登录状态已过期<br>请重新登录以继续使用</div>
+      <div class="fp-actions">
+        <button class="btn btn-primary" onclick="alert('重新登录')">重新登录</button>
+        <button class="btn btn-secondary" onclick="alert('微信一键登录')">微信一键登录</button>
+      </div>`
+  },
+  {
+    title: '网络异常',
+    type: 'modal',
+    body: `
+      <div class="net-icon">📡</div>
+      <div class="modal-title">网络连接异常</div>
+      <div class="modal-sub">无法连接到服务器<br>请检查您的网络设置</div>
+      <div class="divider"></div>
+      <div class="actions">
+        <button class="btn btn-primary" onclick="location.reload()">重新连接</button>
+        <button class="btn btn-secondary" onclick="alert('检查网络设置')">检查网络设置</button>
+      </div>`
+  }
+];
+
+function show(n) {
+  document.querySelectorAll('.state-btn').forEach((b, i) => b.classList.toggle('active', i === n));
+  const p = pages[n];
+  const c = document.getElementById('content');
+  if (p.type === 'modal') {
+    c.innerHTML = `<div class="modal-overlay"><div class="modal-card">${p.body}</div></div>`;
+  } else {
+    c.innerHTML = `<div class="fullpage">${p.body}</div>`;
+  }
+}
+show(0);
+</script>
+
+</body>
+</html>

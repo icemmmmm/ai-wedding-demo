@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>爱影AI · 婚纱照APP · 首页</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-font-smoothing: antialiased; }
+  body {
+    font-family: -apple-system, 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+    background: #E8E0D8;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 60px;
+    gap: 40px;
+  }
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: #FAF7F4;
+    border-radius: 54px;
+    overflow: hidden;
+    position: relative;
+    box-shadow:
+      0 0 0 1px rgba(180,160,130,0.25),
+      0 0 0 10px #2A1F18,
+      0 0 0 12px #3C2E25,
+      0 30px 80px rgba(60,30,20,0.35),
+      0 10px 30px rgba(0,0,0,0.2),
+      inset 0 1px 0 rgba(255,255,255,0.12);
+    flex-shrink: 0;
+  }
+  .page-label { color: #6B5A4E; font-size: 13px; letter-spacing: 2px; font-weight: 500; text-transform: uppercase; margin-bottom: 12px; text-align: center; opacity: 0.8; }
+  .status-bar { height: 54px; padding: 14px 28px 0; display: flex; align-items: center; justify-content: space-between; position: relative; z-index: 10; }
+  .status-time { font-size: 15px; font-weight: 600; color: #2C1F18; letter-spacing: 0.5px; }
+  .status-icons { display: flex; gap: 6px; align-items: center; }
+  .status-icons svg { width: 16px; height: 16px; fill: #2C1F18; }
+  .notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 126px; height: 36px; background: #2A1F18; border-radius: 0 0 22px 22px; }
+  .scroll-area { height: calc(844px - 54px - 82px); overflow-y: auto; overflow-x: hidden; scrollbar-width: none; }
+  .scroll-area::-webkit-scrollbar { display: none; }
+  .header { padding: 20px 24px 0; display: flex; align-items: flex-start; justify-content: space-between; }
+  .brand-wrap {}
+  .brand-en { font-size: 10px; letter-spacing: 3px; color: #B8A080; font-weight: 400; margin-bottom: 3px; }
+  .brand-name { font-size: 26px; font-weight: 700; color: #1E1410; letter-spacing: 1px; line-height: 1; }
+  .brand-name span { background: linear-gradient(135deg, #C8A96A 0%, #E8C98A 50%, #A07840 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .quota-badge { background: linear-gradient(135deg, #FAF0E8 0%, #F5E8D8 100%); border: 1px solid rgba(200,169,106,0.5); border-radius: 20px; padding: 6px 12px; text-align: center; }
+  .quota-label { font-size: 9px; color: #8A6A4A; letter-spacing: 1px; margin-bottom: 2px; }
+  .quota-value { font-size: 14px; font-weight: 700; color: #C8A96A; }
+  .mode-switch { margin: 20px 24px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .mode-card { border-radius: 16px; padding: 16px 14px; cursor: pointer; position: relative; overflow: hidden; }
+  .mode-card.active { background: linear-gradient(145deg, #FDF6EE 0%, #F5E8D8 100%); border: 1.5px solid #C8A96A; box-shadow: 0 4px 20px rgba(200,169,106,0.2), inset 0 1px 0 rgba(255,255,255,0.8); }
+  .mode-card.inactive { background: #FFFFFF; border: 1px solid rgba(210,195,180,0.6); box-shadow: 0 2px 10px rgba(0,0,0,0.04); }
+  .mode-card-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px; }
+  .mode-card.active .mode-card-icon { background: linear-gradient(135deg, #C8A96A 0%, #E8C98A 100%); }
+  .mode-card.inactive .mode-card-icon { background: linear-gradient(135deg, #E8E0D8 0%, #D8CEC4 100%); }
+  .mode-card-title { font-size: 14px; font-weight: 700; color: #1E1410; margin-bottom: 3px; }
+  .mode-card.inactive .mode-card-title { color: #6B5A4E; }
+  .mode-card-sub { font-size: 11px; color: #B8A898; line-height: 1.4; }
+  .mode-card.active .mode-card-sub { color: #9A7A5A; }
+  .active-dot { position: absolute; top: 12px; right: 12px; width: 7px; height: 7px; border-radius: 50%; background: #C8A96A; }
+  .mode-gold-line { position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, #C8A96A, #E8C98A, #C8A96A); border-radius: 2px 2px 0 0; }
+  .section-header { padding: 24px 24px 12px; display: flex; align-items: baseline; justify-content: space-between; }
+  .section-title { font-size: 16px; font-weight: 700; color: #1E1410; letter-spacing: 0.3px; }
+  .section-more { font-size: 12px; color: #C8A96A; letter-spacing: 0.5px; cursor: pointer; }
+  .style-tags { padding: 0 24px 14px; display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; }
+  .style-tags::-webkit-scrollbar { display: none; }
+  .style-tag { padding: 5px 14px; border-radius: 20px; font-size: 12px; white-space: nowrap; cursor: pointer; font-weight: 500; }
+  .style-tag.active { background: linear-gradient(135deg, #C8A96A, #E8C98A); color: #fff; box-shadow: 0 2px 8px rgba(200,169,106,0.35); }
+  .style-tag.inactive { background: #F0EAE4; color: #8A6A4E; border: 1px solid rgba(200,170,130,0.2); }
+  .template-scroll { padding: 0 24px; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+  .template-scroll::-webkit-scrollbar { display: none; }
+  .tpl-card { width: 140px; border-radius: 18px; overflow: hidden; flex-shrink: 0; background: #FFFFFF; box-shadow: 0 4px 20px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04); cursor: pointer; transition: all 0.25s ease; }
+  .tpl-card.selected { box-shadow: 0 4px 24px rgba(200,169,106,0.35); border: 2px solid #C8A96A; transform: translateY(-2px); }
+  .tpl-card:active { transform: scale(0.97); }
+  .tpl-cover { width: 140px; height: 186px; position: relative; overflow: hidden; }
+  .tpl-info { padding: 10px 10px 12px; }
+  .tpl-name { font-size: 13px; font-weight: 700; color: #1E1410; margin-bottom: 3px; }
+  .tpl-sub { font-size: 10px; color: #B8A898; letter-spacing: 0.5px; }
+  .cover-korean { background: linear-gradient(160deg, #EDE5D8 0%, #D4C4B0 40%, #E8D8C8 100%); }
+  .cover-chinese { background: linear-gradient(160deg, #F0E6D8 0%, #C8A880 40%, #E8D0A8 100%); }
+  .cover-ocean { background: linear-gradient(160deg, #D8E8F0 0%, #9ABCD4 40%, #C8DDE8 100%); }
+  .cover-forest { background: linear-gradient(160deg, #D8E8D4 0%, #8AAE8A 40%, #C4D8C0 100%); }
+  .cover-retro { background: linear-gradient(160deg, #E8DDD0 0%, #C0A888 40%, #D8C8B0 100%); }
+  .cover-fig { position: absolute; bottom: 0; left: 0; right: 0; display: flex; align-items: flex-end; justify-content: center; }
+  .banner { margin: 20px 24px 0; border-radius: 18px; overflow: hidden; position: relative; background: linear-gradient(120deg, #2C2018 0%, #4A3428 40%, #6A4A30 70%, #8A6A40 100%); padding: 20px 20px 20px 22px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 6px 24px rgba(44,32,24,0.25); }
+  .banner::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(200,169,106,0.8), rgba(232,201,138,0.9), rgba(200,169,106,0.8), transparent); }
+  .banner-left {}
+  .banner-label { font-size: 9px; letter-spacing: 2.5px; color: #C8A96A; font-weight: 500; margin-bottom: 4px; }
+  .banner-title { font-size: 16px; font-weight: 800; color: #FAF2E8; line-height: 1.3; letter-spacing: 0.5px; }
+  .banner-sub { font-size: 11px; color: rgba(200,169,106,0.8); margin-top: 6px; letter-spacing: 0.5px; }
+  .banner-btn { background: linear-gradient(135deg, #C8A96A, #E8C98A); color: #2C1F18; font-size: 12px; font-weight: 700; padding: 9px 16px; border-radius: 22px; white-space: nowrap; letter-spacing: 0.5px; cursor: pointer; }
+  .banner-deco { position: absolute; right: 80px; top: 50%; transform: translateY(-50%); opacity: 0.06; font-size: 72px; line-height: 1; color: #fff; font-style: italic; font-family: Georgia, serif; pointer-events: none; }
+
+  /* ===== 场景套餐一键出片（新） ===== */
+  .pkg-scroll { padding: 0 24px; display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; }
+  .pkg-scroll::-webkit-scrollbar { display: none; }
+  .pkg-card { width: 220px; flex-shrink: 0; border-radius: 18px; overflow: hidden; background: #fff; box-shadow: 0 4px 20px rgba(0,0,0,0.08); border: 1px solid rgba(200,180,150,0.25); cursor: pointer; transition: all 0.25s; }
+  .pkg-card:hover { transform: translateY(-3px); box-shadow: 0 8px 28px rgba(0,0,0,0.14); }
+  .pkg-card:active { transform: scale(0.97); }
+  .pkg-img { width: 100%; height: 130px; position: relative; overflow: hidden; }
+  .pkg-img svg { width: 100%; height: 100%; }
+  .pkg-badge { position: absolute; top: 8px; left: 8px; background: rgba(44,32,24,0.7); color: #E8C98A; font-size: 9px; font-weight: 700; padding: 3px 8px; border-radius: 8px; backdrop-filter: blur(4px); letter-spacing: 0.5px; }
+  .pkg-quick-badge { position: absolute; top: 8px; right: 8px; background: linear-gradient(135deg, #C8A96A, #E8C98A); color: #2C1F18; font-size: 9px; font-weight: 800; padding: 3px 8px; border-radius: 8px; }
+  .pkg-body { padding: 12px 14px; }
+  .pkg-name { font-size: 14px; font-weight: 800; color: #1E1410; margin-bottom: 3px; }
+  .pkg-loc { font-size: 11px; color: #9A8A7A; display: flex; align-items: center; gap: 3px; margin-bottom: 8px; }
+  .pkg-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 8px; }
+  .pkg-tag { background: #F5EFE8; border-radius: 5px; padding: 2px 7px; font-size: 10px; color: #8A6A4A; }
+  .pkg-meta { display: flex; align-items: center; justify-content: space-between; }
+  .pkg-users { font-size: 10px; color: #B8A898; }
+  .pkg-try { font-size: 11px; color: #C8A96A; font-weight: 700; }
+
+  .gen-area { padding: 24px 24px 16px; }
+  .gen-btn { width: 100%; height: 54px; border-radius: 27px; background: linear-gradient(135deg, #2C2018 0%, #4A3428 30%, #6A4A30 70%, #8A6A40 100%); display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; position: relative; overflow: hidden; box-shadow: 0 8px 28px rgba(44,32,24,0.3), 0 2px 8px rgba(0,0,0,0.1); border: none; }
+  .gen-btn::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(200,169,106,0.9), rgba(232,201,138,1), rgba(200,169,106,0.9), transparent); }
+  .gen-btn-text { font-size: 16px; font-weight: 700; color: #FAF2E8; letter-spacing: 1.5px; }
+  .gen-btn-sub { font-size: 11px; color: rgba(200,169,106,0.85); letter-spacing: 0.5px; }
+  .gen-btn-divider { width: 1px; height: 18px; background: rgba(200,169,106,0.4); }
+  .shimmer { position: absolute; top: 0; bottom: 0; width: 60px; background: linear-gradient(90deg, transparent, rgba(232,201,138,0.15), transparent); animation: shimmer 2.4s infinite; border-radius: 50%; }
+  @keyframes shimmer { 0% { left: -80px; } 100% { left: calc(100% + 80px); } }
+  .tab-bar { height: 82px; padding: 8px 0 24px; display: flex; align-items: flex-start; justify-content: space-around; background: rgba(250,247,244,0.96); backdrop-filter: blur(20px); border-top: 1px solid rgba(210,190,160,0.3); position: absolute; bottom: 0; left: 0; right: 0; z-index: 20; }
+  .tab-item { display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; padding: 6px 14px; border-radius: 12px; position: relative; }
+  .tab-item.active { background: rgba(200,169,106,0.12); }
+  .tab-icon { font-size: 22px; line-height: 1; }
+  .tab-label { font-size: 10px; font-weight: 500; color: #B8A898; letter-spacing: 0.5px; }
+  .tab-item.active .tab-label { color: #C8A96A; font-weight: 700; }
+  .tab-dot { position: absolute; top: 4px; right: 10px; width: 6px; height: 6px; background: #C84A4A; border-radius: 50%; border: 1.5px solid #FAF7F4; }
+  .premium-badge { display: inline-flex; align-items: center; gap: 3px; background: linear-gradient(135deg, #C8A96A, #E8C98A); color: #2C1F18; font-size: 9px; font-weight: 700; padding: 2px 7px; border-radius: 5px; letter-spacing: 0.5px; margin-left: 6px; vertical-align: middle; }
+  svg.fig { display: block; }
+</style>
+</head>
+<body>
+
+<div>
+  <div class="page-label">首页 · 情侣婚纱照模式</div>
+  <div class="phone">
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span class="status-time">9:41</span>
+      <div class="notch"></div>
+      <div class="status-icons">
+        <svg viewBox="0 0 16 16"><rect x="0" y="10" width="2.5" height="6" rx="0.5"/><rect x="4" y="7" width="2.5" height="9" rx="0.5"/><rect x="8" y="4" width="2.5" height="12" rx="0.5"/><rect x="12" y="1" width="2.5" height="15" rx="0.5"/></svg>
+        <svg viewBox="0 0 16 16"><path d="M8 12a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a5.5 5.5 0 0 1 4.2 1.9l-1.4 1.4A3.5 3.5 0 0 0 8 10a3.5 3.5 0 0 0-2.8 1.3L3.8 9.9A5.5 5.5 0 0 1 8 8zm0-4a9.5 9.5 0 0 1 7.2 3.3L13.8 8.7A7.5 7.5 0 0 0 8 6a7.5 7.5 0 0 0-5.8 2.7L.8 7.3A9.5 9.5 0 0 1 8 4z"/></svg>
+        <svg viewBox="0 0 22 12"><rect x="0" y="1" width="18" height="10" rx="2" stroke="#2C1F18" stroke-width="1.2" fill="none"/><rect x="19" y="4" width="2" height="4" rx="1" fill="#2C1F18"/><rect x="1.5" y="2.5" width="13" height="7" rx="1" fill="#2C1F18"/></svg>
+      </div>
+    </div>
+
+    <div class="scroll-area">
+      <!-- Header -->
+      <div class="header">
+        <div class="brand-wrap">
+          <div class="brand-en">AI WEDDING PHOTO</div>
+          <div class="brand-name"><span>爱影</span> AI</div>
+        </div>
+        <div class="quota-badge">
+          <div class="quota-label">今日剩余</div>
+          <div class="quota-value">4 / 4</div>
+        </div>
+      </div>
+
+      <!-- Mode Switch -->
+      <div class="mode-switch">
+        <div class="mode-card active" id="coupleCard" onclick="switchMode('couple')">
+          <div class="mode-gold-line"></div>
+          <div class="active-dot"></div>
+          <div class="mode-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M12 21C12 21 4 16 4 10a8 8 0 0 1 16 0c0 6-8 11-8 11z" fill="rgba(255,255,255,0.9)"/>
+              <circle cx="9" cy="9" r="2" fill="rgba(255,255,255,0.7)"/>
+              <circle cx="15" cy="9" r="2" fill="rgba(255,255,255,0.7)"/>
+            </svg>
+          </div>
+          <div class="mode-card-title">情侣婚纱照</div>
+          <div class="mode-card-sub">双人合照·浪漫系列</div>
+        </div>
+        <div class="mode-card inactive" id="personalCard" onclick="switchMode('personal')">
+          <div class="mode-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="8" r="4" fill="rgba(160,130,100,0.6)"/>
+              <path d="M4 20c0-4.4 3.6-8 8-8s8 3.6 8 8" stroke="rgba(160,130,100,0.6)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div class="mode-card-title">个人写真</div>
+          <div class="mode-card-sub">独照·氛围感·高级</div>
+        </div>
+      </div>
+
+      <script>
+      var currentStyleTag = 'all';
+      var styleTagMapping = { 'all': null, 'korean': 'tpl-korean', 'chinese': 'tpl-chinese', 'ocean': 'tpl-ocean', 'forest': 'tpl-forest', 'retro': 'tpl-retro' };
+      var currentPkg = null;
+
+      // 模板标签数据（首页选择后直接保存到sessionStorage）
+      var homeTplTags = {
+        'tpl-korean': ['唯美', '韩式', '室内'],
+        'tpl-chinese': ['中式', '古典', '传统'],
+        'tpl-ocean': ['海景', '浪漫', '户外'],
+        'tpl-forest': ['森系', '自然', '户外'],
+        'tpl-retro': ['复古', '街拍', '个性']
+      };
+      // 模板中文名映射
+      var homeTplNames = {
+        'tpl-korean': '韩式唯美',
+        'tpl-chinese': '中式古典',
+        'tpl-ocean': '海景浪漫',
+        'tpl-forest': '森系自然',
+        'tpl-retro': '复古街拍'
+      };
+      // 模板idx映射（对应 page-03 的模板顺序）
+      var homeTplIdx = {
+        'tpl-korean': 0,
+        'tpl-chinese': 1,
+        'tpl-ocean': 2,
+        'tpl-forest': 3,
+        'tpl-retro': 4
+      };
+
+      function switchMode(mode) {
+        if (mode === 'personal') { location.href = 'page-02-home-personal.html'; return; }
+        var coupleCard = document.getElementById('coupleCard');
+        var personalCard = document.getElementById('personalCard');
+        coupleCard.className = 'mode-card active';
+        personalCard.className = 'mode-card inactive';
+      }
+
+      // 标签→卡片映射
+      var tagToTpl = {
+        'korean': 'tpl-korean',
+        'chinese': 'tpl-chinese',
+        'ocean': 'tpl-ocean',
+        'forest': 'tpl-forest',
+        'retro': 'tpl-retro'
+      };
+      // 卡片→标签映射（点击卡片时同步高亮按钮）
+      var tplToTag = {
+        'tpl-korean': 'korean',
+        'tpl-chinese': 'chinese',
+        'tpl-ocean': 'ocean',
+        'tpl-forest': 'forest',
+        'tpl-retro': 'retro'
+      };
+      var allTags = ['all', 'korean', 'chinese', 'ocean', 'forest', 'retro'];
+
+      function switchTagActive(tag) {
+        allTags.forEach(function(t) {
+          var tagEl = document.getElementById('style-tag-' + t);
+          if (tagEl) { tagEl.className = t === tag ? 'style-tag active' : 'style-tag inactive'; }
+        });
+        currentStyleTag = tag;
+      }
+
+      function selectStyleTag(tag) {
+        switchTagActive(tag);
+        if (tag === 'all') {
+          clearTplSelection();
+          return;
+        }
+        var cardId = tagToTpl[tag];
+        if (cardId) { selectTplCard(cardId); }
+      }
+
+      function clearTplSelection() {
+        var cards = ['tpl-korean', 'tpl-chinese', 'tpl-ocean', 'tpl-forest', 'tpl-retro'];
+        cards.forEach(function(cardId) {
+          var card = document.getElementById(cardId);
+          if (card) { card.classList.remove('selected'); }
+        });
+        // 清除sessionStorage中的模板选择
+        sessionStorage.removeItem('selectedTemplate');
+      }
+
+      // 点击卡片 → 同步高亮对应标签按钮 + 滚动 + 保存到sessionStorage
+      function selectTplCard(id) {
+        var cards = ['tpl-korean', 'tpl-chinese', 'tpl-ocean', 'tpl-forest', 'tpl-retro'];
+        cards.forEach(function(cardId) {
+          var card = document.getElementById(cardId);
+          if (card) { card.classList.remove('selected'); }
+        });
+        var selected = document.getElementById(id);
+        if (selected) { selected.classList.add('selected'); scrollToCard(id); }
+        // 同步更新标签按钮
+        var tag = tplToTag[id];
+        if (tag) { switchTagActive(tag); }
+        // 保存模板信息到sessionStorage，直接进入参数设置页时使用
+        var tplInfo = {
+          name: homeTplNames[id] || id,
+          mode: 'couple',
+          idx: homeTplIdx[id] !== undefined ? homeTplIdx[id] : 0,
+          tags: homeTplTags[id] || []
+        };
+        sessionStorage.setItem('selectedTemplate', JSON.stringify(tplInfo));
+      }
+
+      function scrollToCard(cardId) {
+        var card = document.getElementById(cardId);
+        if (card) {
+          var scrollContainer = card.closest('.template-scroll');
+          if (scrollContainer) {
+            var cardRect = card.getBoundingClientRect();
+            var containerRect = scrollContainer.getBoundingClientRect();
+            var scrollLeft = card.offsetLeft - (containerRect.width / 2) + (cardRect.width / 2);
+            scrollContainer.scrollTo({ left: scrollLeft, behavior: 'smooth' });
+          }
+        }
+      }
+
+      function selectPkgCard(id) {
+        var cards = document.querySelectorAll('.pkg-card');
+        cards.forEach(function(c) { c.classList.remove('selected'); });
+        var selected = document.getElementById(id);
+        if (selected) { selected.classList.add('selected'); currentPkg = id; }
+      }
+
+      // 立即生成 → 直接进入参数设置页（跳过后续模板选择）
+      function goToSettings() {
+        location.href = 'page-06-settings-couple.html';
+      }
+      </script>
+
+      <!-- Section: 精品模板 -->
+      <div class="section-header">
+        <div class="section-title">精品模板 <span class="premium-badge">✦ 本周新增</span></div>
+        <div class="section-more" onclick="location.href='page-03-template-couple.html'">查看全部 ›</div>
+      </div>
+
+      <!-- Style Tags -->
+      <div class="style-tags">
+        <div class="style-tag active" id="style-tag-all" onclick="selectStyleTag('all')">全部</div>
+        <div class="style-tag inactive" id="style-tag-korean" onclick="selectStyleTag('korean')">韩式唯美</div>
+        <div class="style-tag inactive" id="style-tag-chinese" onclick="selectStyleTag('chinese')">中式古典</div>
+        <div class="style-tag inactive" id="style-tag-ocean" onclick="selectStyleTag('ocean')">海景浪漫</div>
+        <div class="style-tag inactive" id="style-tag-forest" onclick="selectStyleTag('forest')">森系自然</div>
+        <div class="style-tag inactive" id="style-tag-retro" onclick="selectStyleTag('retro')">复古街拍</div>
+      </div>
+
+      <!-- Template Scroll -->
+      <div class="template-scroll">
+        <!-- Korean -->
+        <div class="tpl-card" id="tpl-korean" onclick="selectTplCard('tpl-korean', '韩式唯美')">
+          <div class="tpl-cover cover-korean">
+            <svg class="fig" width="140" height="186" viewBox="0 0 140 186">
+              <ellipse cx="70" cy="175" rx="38" ry="8" fill="rgba(180,160,140,0.2)"/>
+              <ellipse cx="57" cy="62" rx="9" ry="9" fill="#9A8878"/>
+              <path d="M48 78 Q57 72 66 78 L70 140 Q60 150 50 140 Z" fill="#B8A090"/>
+              <path d="M44 120 Q57 115 70 120 L76 180 Q57 190 38 180 Z" fill="#D4C0B0" opacity="0.9"/>
+              <ellipse cx="86" cy="60" rx="8" ry="9" fill="#8A7868"/>
+              <path d="M78 76 Q86 70 94 76 L96 130 Q86 138 76 130 Z" fill="#9A8878"/>
+              <path d="M72 128 Q86 122 100 128 L102 178 Q86 184 70 178 Z" fill="#C0AE9C" opacity="0.9"/>
+              <circle cx="62" cy="105" r="8" fill="#E8C0C8" opacity="0.7"/>
+              <circle cx="67" cy="100" r="6" fill="#F0D0D8" opacity="0.7"/>
+              <circle cx="57" cy="100" r="5" fill="#E0B8C0" opacity="0.6"/>
+              <text x="70" y="24" text-anchor="middle" font-size="9" font-family="Georgia" fill="#C8A96A" letter-spacing="2" opacity="0.9">KOREAN STYLE</text>
+              <line x1="30" y1="30" x2="110" y2="30" stroke="#C8A96A" stroke-width="0.5" opacity="0.5"/>
+            </svg>
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-name">韩式唯美</div>
+            <div class="tpl-sub">KOREAN WEDDING</div>
+          </div>
+        </div>
+
+        <!-- Chinese -->
+        <div class="tpl-card" id="tpl-chinese" onclick="selectTplCard('tpl-chinese', '中式古典')">
+          <div class="tpl-cover cover-chinese">
+            <svg class="fig" width="140" height="186" viewBox="0 0 140 186">
+              <ellipse cx="70" cy="175" rx="38" ry="8" fill="rgba(180,140,90,0.2)"/>
+              <ellipse cx="55" cy="60" rx="9" ry="9" fill="#9A8070"/>
+              <path d="M47 75 Q55 68 63 75 L58 140 Q52 148 46 140 Z" fill="#C8905A"/>
+              <path d="M40 128 Q55 120 68 128 L72 182 Q55 192 36 182 Z" fill="#D8A870" opacity="0.9"/>
+              <ellipse cx="88" cy="58" rx="8" ry="9" fill="#8A7060"/>
+              <path d="M80 73 Q88 66 96 73 L94 128 Q86 136 78 128 Z" fill="#6A8860"/>
+              <path d="M74 125 Q88 118 102 125 L104 178 Q88 185 72 178 Z" fill="#7A9870" opacity="0.9"/>
+              <path d="M63 90 Q70 85 77 90" stroke="#D85050" stroke-width="1.5" fill="none" opacity="0.8"/>
+              <text x="70" y="22" text-anchor="middle" font-size="9" font-family="serif" fill="#C8A96A" letter-spacing="2" opacity="0.9">中 式 古 典</text>
+              <line x1="28" y1="28" x2="112" y2="28" stroke="#C8A96A" stroke-width="0.5" opacity="0.5"/>
+            </svg>
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-name">中式古典</div>
+            <div class="tpl-sub">CHINESE STYLE</div>
+          </div>
+        </div>
+
+        <!-- Ocean -->
+        <div class="tpl-card" id="tpl-ocean" onclick="selectTplCard('tpl-ocean', '海景浪漫')">
+          <div class="tpl-cover cover-ocean">
+            <svg class="fig" width="140" height="186" viewBox="0 0 140 186">
+              <path d="M0 145 Q35 135 70 145 Q105 155 140 145 L140 186 L0 186Z" fill="rgba(154,188,212,0.4)"/>
+              <path d="M0 155 Q35 148 70 155 Q105 162 140 155 L140 186 L0 186Z" fill="rgba(154,188,212,0.3)"/>
+              <ellipse cx="58" cy="78" rx="9" ry="9" fill="#9A8878"/>
+              <path d="M50 92 Q58 85 66 92 L64 148 Q56 155 48 148 Z" fill="#F0E8E0"/>
+              <path d="M44 140 Q58 134 70 140 L72 180 Q58 188 42 180 Z" fill="#FFFFFF" opacity="0.95"/>
+              <ellipse cx="84" cy="76" rx="8" ry="8" fill="#8A7868"/>
+              <path d="M76 90 Q84 83 92 90 L92 142 Q84 150 76 142 Z" fill="#D4C8B8"/>
+              <path d="M70 138 Q84 132 98 138 L100 178 Q84 184 68 178 Z" fill="#E8E0D4" opacity="0.9"/>
+              <text x="70" y="22" text-anchor="middle" font-size="9" font-family="Georgia" fill="#4A7890" letter-spacing="2" opacity="0.8">SEA SHORE</text>
+            </svg>
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-name">海景浪漫</div>
+            <div class="tpl-sub">OCEAN BREEZE</div>
+          </div>
+        </div>
+
+        <!-- Forest -->
+        <div class="tpl-card" id="tpl-forest" onclick="selectTplCard('tpl-forest', '森系自然')">
+          <div class="tpl-cover cover-forest">
+            <svg class="fig" width="140" height="186" viewBox="0 0 140 186">
+              <path d="M15 100 L25 60 L35 100Z" fill="rgba(100,140,90,0.35)"/>
+              <path d="M10 108 L25 56 L40 108Z" fill="rgba(90,130,80,0.28)"/>
+              <path d="M105 95 L115 55 L125 95Z" fill="rgba(100,140,90,0.35)"/>
+              <path d="M100 105 L115 50 L130 105Z" fill="rgba(90,130,80,0.28)"/>
+              <ellipse cx="57" cy="74" rx="9" ry="9" fill="#9A8878"/>
+              <path d="M49 88 Q57 82 65 88 L62 148 Q55 155 47 148 Z" fill="#E8D8C8"/>
+              <path d="M42 140 Q57 134 68 140 L70 182 Q55 190 38 182 Z" fill="#F0E8D8" opacity="0.95"/>
+              <ellipse cx="83" cy="72" rx="8" ry="9" fill="#8A7868"/>
+              <path d="M75 86 Q83 80 91 86 L90 140 Q83 148 76 140 Z" fill="#C8B8A8"/>
+              <path d="M70 136 Q83 130 96 136 L98 178 Q83 184 68 178 Z" fill="#D8C8B8" opacity="0.9"/>
+              <text x="70" y="22" text-anchor="middle" font-size="9" font-family="Georgia" fill="#6A8A68" letter-spacing="2" opacity="0.9">FOREST DREAM</text>
+            </svg>
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-name">森系自然</div>
+            <div class="tpl-sub">FOREST DREAM</div>
+          </div>
+        </div>
+
+        <!-- Retro -->
+        <div class="tpl-card" id="tpl-retro" onclick="selectTplCard('tpl-retro', '复古街拍')">
+          <div class="tpl-cover cover-retro">
+            <svg class="fig" width="140" height="186" viewBox="0 0 140 186">
+              <rect x="68" y="20" width="4" height="130" fill="rgba(120,90,60,0.5)"/>
+              <circle cx="70" cy="20" r="8" fill="rgba(220,200,140,0.6)"/>
+              <ellipse cx="55" cy="72" rx="9" ry="9" fill="#9A8070"/>
+              <path d="M47 86 Q55 80 63 86 L60 145 Q52 153 44 145 Z" fill="#C8A878"/>
+              <path d="M40 136 Q55 130 68 136 L70 180 Q55 188 38 180 Z" fill="#D8B888" opacity="0.9"/>
+              <ellipse cx="82" cy="70" rx="8" ry="9" fill="#8A7060"/>
+              <path d="M74 84 Q82 77 90 84 L90 140 Q82 148 74 140 Z" fill="#9A8068"/>
+              <path d="M68 136 Q82 130 96 136 L98 178 Q82 184 66 178 Z" fill="#B09078" opacity="0.9"/>
+              <rect x="0" y="0" width="140" height="186" fill="none" stroke="rgba(160,120,70,0.3)" stroke-width="6"/>
+              <text x="70" y="18" text-anchor="middle" font-size="8" font-family="Georgia" fill="#C8A050" letter-spacing="3" opacity="0.9">RETRO FILM</text>
+            </svg>
+          </div>
+          <div class="tpl-info">
+            <div class="tpl-name">复古街拍</div>
+            <div class="tpl-sub">VINTAGE FILM</div>
+          </div>
+        </div>
+      </div><!-- end template-scroll -->
+
+      <!-- Activity Banner -->
+      <div class="banner" style="margin-top:20px;">
+        <div class="banner-deco">W</div>
+        <div class="banner-left">
+          <div class="banner-label">EXCLUSIVE · 本周限定</div>
+          <div class="banner-title">轻奢旅拍主题<br>全新上线</div>
+          <div class="banner-sub">海岛 · 庄园 · 古镇 · 现代轻奢</div>
+        </div>
+        <div class="banner-btn">立即查看</div>
+      </div>
+
+      <!-- ========== 场景套餐一键出片（新替换今日热门） ========== -->
+      <div class="section-header" style="margin-top:4px;">
+        <div class="section-title">🌟 场景套餐 · 一键出片</div>
+        <div class="section-more" onclick="location.href='page-05-package.html'">全部 ›</div>
+      </div>
+
+      <div class="pkg-scroll">
+        <!-- 套餐1：海岛旅拍 -->
+        <div class="pkg-card" id="pkg-1" onclick="selectPkgCard('pkg-1')">
+          <div class="pkg-img">
+            <svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="pkg1-bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#4A90C8"/>
+                  <stop offset="60%" stop-color="#7ABCE8"/>
+                  <stop offset="100%" stop-color="#A8D8F0"/>
+                </linearGradient>
+              </defs>
+              <rect width="220" height="130" fill="url(#pkg1-bg)"/>
+              <!-- 海浪 -->
+              <path d="M0 90 Q55 80 110 90 Q165 100 220 90 L220 130 L0 130Z" fill="rgba(255,255,255,0.3)"/>
+              <path d="M0 100 Q55 92 110 100 Q165 108 220 100 L220 130 L0 130Z" fill="rgba(255,255,255,0.2)"/>
+              <!-- 太阳 -->
+              <circle cx="175" cy="35" r="22" fill="rgba(255,220,100,0.8)"/>
+              <!-- 人物剪影 -->
+              <ellipse cx="90" cy="75" rx="10" ry="10" fill="rgba(40,30,20,0.6)"/>
+              <path d="M78 90 Q90 82 100 90 L105 130 Q90 136 75 130 Z" fill="rgba(40,30,20,0.5)"/>
+              <ellipse cx="115" cy="72" rx="9" ry="9" fill="rgba(40,30,20,0.6)"/>
+              <path d="M104 86 Q115 78 126 86 L130 128 Q115 135 100 128 Z" fill="rgba(40,30,20,0.5)"/>
+              <!-- 棕榈树 -->
+              <path d="M155 130 L158 70" stroke="rgba(80,60,30,0.6)" stroke-width="3" fill="none"/>
+              <ellipse cx="158" cy="65" rx="18" ry="8" fill="rgba(60,140,60,0.5)" transform="rotate(-20 158 65)"/>
+            </svg>
+            <div class="pkg-badge">海岛旅拍</div>
+            <div class="pkg-quick-badge">⚡ 一键</div>
+          </div>
+          <div class="pkg-body">
+            <div class="pkg-name">马尔代夫海岛</div>
+            <div class="pkg-loc">📍 三亚 · 海域</div>
+            <div class="pkg-tags">
+              <span class="pkg-tag">唯美</span>
+              <span class="pkg-tag">海景</span>
+              <span class="pkg-tag">浪漫</span>
+            </div>
+            <div class="pkg-meta">
+              <span class="pkg-users">今日 1,892 人使用</span>
+              <span class="pkg-try">试试 ›</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 套餐2：法式庄园 -->
+        <div class="pkg-card" id="pkg-2" onclick="selectPkgCard('pkg-2')">
+          <div class="pkg-img">
+            <svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="pkg2-bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#8AAE6A"/>
+                  <stop offset="60%" stop-color="#C8E8A0"/>
+                  <stop offset="100%" stop-color="#E8F5D0"/>
+                </linearGradient>
+              </defs>
+              <rect width="220" height="130" fill="url(#pkg2-bg)"/>
+              <!-- 城堡/庄园 -->
+              <rect x="70" y="50" width="80" height="60" fill="rgba(180,150,100,0.7)"/>
+              <polygon points="70,50 110,25 150,50" fill="rgba(160,120,80,0.8)"/>
+              <rect x="95" y="75" width="30" height="35" fill="rgba(100,70,40,0.6)"/>
+              <rect x="80" y="60" width="15" height="15" fill="rgba(200,220,255,0.6)"/>
+              <rect x="125" y="60" width="15" height="15" fill="rgba(200,220,255,0.6)"/>
+              <!-- 花园 -->
+              <ellipse cx="55" cy="115" rx="20" ry="12" fill="rgba(100,160,80,0.5)"/>
+              <ellipse cx="165" cy="115" rx="20" ry="12" fill="rgba(100,160,80,0.5)"/>
+              <!-- 人物 -->
+              <ellipse cx="100" cy="100" rx="8" ry="8" fill="rgba(60,40,30,0.5)"/>
+              <path d="M92 112 Q100 106 108 112 L112 130 Q100 134 88 130 Z" fill="rgba(180,140,100,0.6)"/>
+            </svg>
+            <div class="pkg-badge">法式庄园</div>
+            <div class="pkg-quick-badge">⚡ 一键</div>
+          </div>
+          <div class="pkg-body">
+            <div class="pkg-name">普罗旺斯庄园</div>
+            <div class="pkg-loc">📍 云南 · 大理</div>
+            <div class="pkg-tags">
+              <span class="pkg-tag">法式</span>
+              <span class="pkg-tag">田园</span>
+              <span class="pkg-tag">优雅</span>
+            </div>
+            <div class="pkg-meta">
+              <span class="pkg-users">今日 1,405 人使用</span>
+              <span class="pkg-try">试试 ›</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 套餐3：古镇风情 -->
+        <div class="pkg-card" id="pkg-3" onclick="selectPkgCard('pkg-3')">
+          <div class="pkg-img">
+            <svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="pkg3-bg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#C8A060"/>
+                  <stop offset="60%" stop-color="#E8C880"/>
+                  <stop offset="100%" stop-color="#F5E0B0"/>
+                </linearGradient>
+              </defs>
+              <rect width="220" height="130" fill="url(#pkg3-bg)"/>
+              <!-- 古建筑 -->
+              <rect x="50" y="60" width="40" height="50" fill="rgba(160,100,60,0.7)"/>
+              <polygon points="50,60 70,40 90,60" fill="rgba(140,80,40,0.8)"/>
+              <rect x="110" y="55" width="50" height="55" fill="rgba(180,120,80,0.7)"/>
+              <polygon points="110,55 135,30 160,55" fill="rgba(160,100,60,0.8)"/>
+              <!-- 红灯笼 -->
+              <circle cx="155" cy="50" r="8" fill="rgba(200,50,50,0.8)"/>
+              <rect x="153" y="58" width="4" height="6" fill="rgba(200,50,50,0.8)"/>
+              <!-- 人物 -->
+              <ellipse cx="100" cy="105" rx="8" ry="8" fill="rgba(60,40,20,0.5)"/>
+              <path d="M92 117 Q100 110 108 117 L112 130 Q100 135 88 130 Z" fill="rgba(180,120,80,0.6)"/>
+            </svg>
+            <div class="pkg-badge">古镇风情</div>
+            <div class="pkg-quick-badge">⚡ 一键</div>
+          </div>
+          <div class="pkg-body">
+            <div class="pkg-name">丽江古城</div>
+            <div class="pkg-loc">📍 云南 · 丽江</div>
+            <div class="pkg-tags">
+              <span class="pkg-tag">中式</span>
+              <span class="pkg-tag">古风</span>
+              <span class="pkg-tag">烟火</span>
+            </div>
+            <div class="pkg-meta">
+              <span class="pkg-users">今日 983 人使用</span>
+              <span class="pkg-try">试试 ›</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 套餐4：夜景璀璨 -->
+        <div class="pkg-card" id="pkg-4" onclick="selectPkgCard('pkg-4')">
+          <div class="pkg-img">
+            <svg viewBox="0 0 220 130" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <linearGradient id="pkg4-bg" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#0A0A2A"/>
+                  <stop offset="50%" stop-color="#1A1A4A"/>
+                  <stop offset="100%" stop-color="#2A2A5A"/>
+                </linearGradient>
+              </defs>
+              <rect width="220" height="130" fill="url(#pkg4-bg)"/>
+              <!-- 星星 -->
+              <circle cx="30" cy="20" r="1.5" fill="rgba(255,255,200,0.9)"/>
+              <circle cx="80" cy="15" r="1" fill="rgba(255,255,200,0.7)"/>
+              <circle cx="150" cy="25" r="1.5" fill="rgba(255,255,200,0.8)"/>
+              <circle cx="190" cy="12" r="1" fill="rgba(255,255,200,0.6)"/>
+              <circle cx="120" cy="8" r="2" fill="rgba(255,255,200,0.9)"/>
+              <!-- 城市灯光 -->
+              <rect x="30" y="70" width="160" height="60" fill="rgba(40,30,60,0.8)"/>
+              <rect x="40" y="80" width="8" height="20" fill="rgba(255,220,100,0.6)"/>
+              <rect x="60" y="75" width="8" height="25" fill="rgba(255,220,100,0.5)"/>
+              <rect x="80" y="82" width="8" height="18" fill="rgba(255,220,100,0.4)"/>
+              <rect x="130" y="78" width="8" height="22" fill="rgba(255,220,100,0.6)"/>
+              <rect x="150" y="85" width="8" height="15" fill="rgba(255,220,100,0.4)"/>
+              <!-- 月亮 -->
+              <circle cx="175" cy="30" r="15" fill="rgba(255,240,180,0.9)"/>
+              <!-- 人物剪影 -->
+              <ellipse cx="95" cy="100" rx="7" ry="7" fill="rgba(0,0,0,0.7)"/>
+              <path d="M87 110 Q95 104 103 110 L106 130 Q95 134 84 130 Z" fill="rgba(0,0,0,0.6)"/>
+            </svg>
+            <div class="pkg-badge">夜景璀璨</div>
+            <div class="pkg-quick-badge">⚡ 一键</div>
+          </div>
+          <div class="pkg-body">
+            <div class="pkg-name">上海夜景</div>
+            <div class="pkg-loc">📍 上海 · 外滩</div>
+            <div class="pkg-tags">
+              <span class="pkg-tag">夜景</span>
+              <span class="pkg-tag">都市</span>
+              <span class="pkg-tag">璀璨</span>
+            </div>
+            <div class="pkg-meta">
+              <span class="pkg-users">今日 2,104 人使用</span>
+              <span class="pkg-try">试试 ›</span>
+            </div>
+          </div>
+        </div>
+      </div><!-- end pkg-scroll -->
+
+      <!-- Generate Button -->
+      <div class="gen-area">
+        <div class="gen-btn" onclick="goToSettings()">
+          <div class="shimmer"></div>
+          <div class="gen-btn-text">立即生成</div>
+          <div class="gen-btn-divider"></div>
+          <div class="gen-btn-sub">免费 1 次</div>
+        </div>
+      </div>
+
+      <div style="height:16px;"></div>
+    </div><!-- end scroll-area -->
+
+    <!-- Tab Bar -->
+    <div class="tab-bar">
+      <div class="tab-item active">
+        <div class="tab-icon">🏠</div>
+        <div class="tab-label">首页</div>
+      </div>
+      <div class="tab-item" onclick="location.href='page-03-template-couple.html'">
+        <div class="tab-icon">✦</div>
+        <div class="tab-label">创作</div>
+      </div>
+      <div class="tab-item" onclick="location.href='page-13-works.html'">
+        <div class="tab-icon">🖼</div>
+        <div class="tab-label">作品</div>
+      </div>
+      <div class="tab-item" onclick="location.href='page-14-my.html'">
+        <div class="tab-icon">👤</div>
+        <div class="tab-label">我的</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

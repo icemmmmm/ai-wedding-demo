@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>爱影AI · 上传照片</title><style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{font-family:-apple-system,'PingFang SC','Hiragino Sans GB',sans-serif;background:#E8E0D8;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:40px 20px 60px;gap:40px}
+.phone{width:390px;height:844px;background:#FAF7F4;border-radius:54px;overflow:hidden;position:relative;box-shadow:0 0 0 1px rgba(180,160,130,.25),0 0 0 10px #2A1F18,0 0 0 12px #3C2E25,0 30px 80px rgba(60,30,20,.35),inset 0 1px 0 rgba(255,255,255,.12);flex-shrink:0}
+.page-label{color:#6B5A4E;font-size:13px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;text-align:center;opacity:.8}
+.status-bar{height:54px;padding:14px 28px 0;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:10}
+.status-time{font-size:15px;font-weight:600;color:#2C1F18}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:126px;height:36px;background:#2A1F18;border-radius:0 0 22px 22px}
+.status-icons{display:flex;gap:6px;align-items:center}
+.status-icons svg{width:16px;height:16px;fill:#2C1F18}
+.nav-bar{padding:14px 24px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(210,190,160,.2)}
+.back-btn{color:#9A7A5A;font-size:20px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.page-title{font-size:18px;font-weight:800;color:#1E1410;letter-spacing:.5px}
+.step-indicator{display:flex;align-items:center;gap:4px;font-size:12px;color:#C8A96A;font-weight:600}
+.step-line{width:20px;height:1px;background:rgba(200,169,106,.4)}
+.scroll-area{height:calc(844px - 54px - 52px - 90px);overflow-y:auto;scrollbar-width:none}
+.scroll-area::-webkit-scrollbar{display:none}
+.section-title{padding:18px 24px 12px;font-size:15px;font-weight:700;color:#1E1410}
+
+/* 情侣双卡片 */
+.upload-cards{padding:0 24px;display:flex;flex-direction:column;gap:14px}
+.upload-card{border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 3px 16px rgba(0,0,0,.07);border:1px solid rgba(210,195,175,.3)}
+.upload-card-header{padding:16px 18px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(210,195,175,.15)}
+.upload-card-role{display:flex;align-items:center;gap:10px}
+.role-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.role-icon.male{background:linear-gradient(135deg,#E8EEF5,#C8D8E8)}
+.role-icon.female{background:linear-gradient(135deg,#F5E8EE,#E8C8D8)}
+.role-icon.couple{background:linear-gradient(135deg,#F5EEE8,#E8D8C8)}
+.role-name{font-size:15px;font-weight:800;color:#1E1410}
+.role-sub{font-size:11px;color:#B8A898;margin-top:1px}
+.upload-card-body{padding:14px 18px 16px}
+.upload-drop{border:2px dashed rgba(200,169,106,.35);border-radius:14px;padding:24px;display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer;transition:all .2s}
+.upload-drop:hover{border-color:rgba(200,169,106,.6);background:rgba(200,169,106,.04)}
+.upload-icon-wrap{width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#F5EEE8,#F0E4D8);display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:4px}
+.upload-label{font-size:14px;font-weight:700;color:#1E1410}
+.upload-sub{font-size:12px;color:#B8A898}
+.upload-btn{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#F5EEE8,#F0E4D8);border:1px solid rgba(200,169,106,.3);border-radius:18px;padding:7px 16px;font-size:13px;font-weight:600;color:#9A7A5A;margin-top:4px;cursor:pointer}
+.photo-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.photo-item{width:60px;height:60px;border-radius:10px;overflow:hidden;position:relative;background:#F0EAE4}
+.photo-item img{width:100%;height:100%;object-fit:cover}
+.photo-remove{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.5);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
+/* 质量检测 */
+.recognition-card{margin:14px 24px 0;background:#fff;border-radius:16px;padding:14px 18px;box-shadow:0 2px 12px rgba(0,0,0,.05);border:1px solid rgba(210,195,175,.2)}
+.recog-title{font-size:12px;color:#B8A898;margin-bottom:10px;letter-spacing:.5px}
+.recog-items{display:flex;flex-direction:column;gap:8px}
+.recog-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px}
+.recog-item.good{background:#F4FAF4;border:1px solid rgba(80,160,100,.2)}
+.recog-item.warn{background:#FFF9F0;border:1px solid rgba(200,160,50,.2)}
+.recog-status{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.recog-status.pass{background:#E8F5E8;color:#50A064}
+.recog-status.warn{background:#FFF4E0;color:#D4800A}
+.recog-text{font-size:13px;color:#1E1410;font-weight:600}
+.recog-desc{font-size:11px;color:#8A7A6A;margin-top:1px}
+
+/* 提示 */
+.tips-card{margin:14px 24px 0;background:linear-gradient(135deg,#FDF8F2,#FAF3EC);border-radius:16px;padding:14px 18px;border:1px solid rgba(200,169,106,.2)}
+.tips-header{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.tips-title{font-size:13px;font-weight:700;color:#1E1410}
+.tips-list{display:flex;flex-direction:column;gap:6px}
+.tip-item{display:flex;align-items:center;gap:8px;font-size:12px;color:#6B5A4E}
+.tip-dot{width:5px;height:5px;border-radius:50%;background:#C8A96A;flex-shrink:0}
+
+.bottom-bar{position:absolute;bottom:0;left:0;right:0;padding:10px 24px 28px;background:rgba(250,247,244,.97);backdrop-filter:blur(20px);border-top:1px solid rgba(210,190,160,.3)}
+.bottom-info{text-align:center;margin-bottom:10px}
+.bottom-info-text{font-size:12px;color:#9A7A5A}
+.bottom-info-text span{color:#C8A96A;font-weight:700}
+.bottom-btn{width:100%;height:50px;border-radius:25px;background:linear-gradient(135deg,#2C2018,#6A4A30,#9A7050);color:#FAF2E8;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;letter-spacing:1px;box-shadow:0 6px 20px rgba(44,32,24,.25);border:none;cursor:pointer;position:relative;overflow:hidden}
+.bottom-btn::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(200,169,106,.9),rgba(232,201,138,1),rgba(200,169,106,.9),transparent)}
+.bottom-btn:disabled{opacity:.4;cursor:not-allowed;background:#C8C0B8}
+.bottom-btn:disabled::before{display:none}
+
+/* 合照上传卡片（情侣模式专属，非必要） */
+.couple-upload-card{display:none;border-radius:20px;overflow:hidden;background:#fff;box-shadow:0 3px 16px rgba(0,0,0,.07);border:1px solid rgba(210,195,175,.3)}
+.couple-upload-card.show{display:block}
+.couple-upload-header{padding:14px 18px 10px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(210,195,175,.15)}
+.couple-upload-left{display:flex;align-items:center;gap:10px}
+.couple-upload-role{display:flex;align-items:center;gap:8px}
+.role-icon.couple{background:linear-gradient(135deg,#F5EEE8,#E8D8C8)}
+.couple-upload-title{font-size:14px;font-weight:700;color:#1E1410}
+.couple-upload-sub{font-size:11px;color:#8A7A6A;margin-top:1px}
+.couple-upload-optional{font-size:10px;color:#B8A898;background:#F5F0EA;padding:3px 8px;border-radius:6px}
+.couple-upload-body{padding:12px 18px 14px}
+.couple-upload-tip{display:flex;align-items:center;gap:6px;font-size:11px;color:#9A8A7A;margin-top:8px}
+.couple-upload-tip-icon{color:#C8A96A}
+</style></head><body>
+<div class="page-label">上传照片页 · ③</div>
+<div class="phone">
+  <div class="status-bar">
+    <span class="status-time">9:41</span>
+    <div class="notch"></div>
+    <div class="status-icons">
+      <svg viewBox="0 0 16 16"><rect x="0" y="10" width="2.5" height="6" rx=".5"/><rect x="4" y="7" width="2.5" height="9" rx=".5"/><rect x="8" y="4" width="2.5" height="12" rx=".5"/><rect x="12" y="1" width="2.5" height="15" rx=".5"/></svg>
+      <svg viewBox="0 0 16 16"><path d="M8 12a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3zm0-4a5.5 5.5 0 0 1 4.2 1.9l-1.4 1.4A3.5 3.5 0 0 0 8 10a3.5 3.5 0 0 0-2.8 1.3L3.8 9.9A5.5 5.5 0 0 1 8 8zm0-4a9.5 9.5 0 0 1 7.2 3.3L13.8 8.7A7.5 7.5 0 0 0 8 6a7.5 7.5 0 0 0-5.8 2.7L.8 7.3A9.5 9.5 0 0 1 8 4z"/></svg>
+      <svg viewBox="0 0 22 12"><rect x="0" y="1" width="18" height="10" rx="2" stroke="#2C1F18" stroke-width="1.2" fill="none"/><rect x="19" y="4" width="2" height="4" rx="1" fill="#2C1F18"/><rect x="1.5" y="2.5" width="13" height="7" rx="1" fill="#2C1F18"/></svg>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <div class="back-btn" onclick="history.back()">←</div>
+    <div class="page-title">上传照片</div>
+    <div class="step-indicator">
+      <span class="step-done">①</span><span class="step-line"></span>
+      <span class="step-done">②</span><span class="step-line"></span>
+      <span class="step-cur">③</span>
+    </div>
+  </div>
+
+  <div class="scroll-area">
+    <div class="section-title">📸 请上传照片</div>
+
+    <div class="upload-cards">
+      <!-- 男方卡片 -->
+      <div class="upload-card">
+        <div class="upload-card-header">
+          <div class="upload-card-role">
+            <div class="role-icon male">👨</div>
+            <div>
+              <div class="role-name">男方照片</div>
+              <div class="role-sub">建议正面、五官清晰</div>
+            </div>
+          </div>
+        </div>
+        <div class="upload-card-body">
+          <div class="upload-drop" id="drop-male">
+            <div class="upload-icon-wrap">📷</div>
+            <div class="upload-label">点击上传照片</div>
+            <div class="upload-sub">支持 JPG/PNG，最大 10MB</div>
+            <div class="upload-btn">从相册选择</div>
+          </div>
+          <div class="photo-grid" id="photoGrid-male"></div>
+        </div>
+      </div>
+
+      <!-- 女方卡片 -->
+      <div class="upload-card">
+        <div class="upload-card-header">
+          <div class="upload-card-role">
+            <div class="role-icon female">👩</div>
+            <div>
+              <div class="role-name">女方照片</div>
+              <div class="role-sub">建议正面、五官清晰</div>
+            </div>
+          </div>
+        </div>
+        <div class="upload-card-body">
+          <div class="upload-drop" id="drop-female">
+            <div class="upload-icon-wrap">📷</div>
+            <div class="upload-label">点击上传照片</div>
+            <div class="upload-sub">支持 JPG/PNG，最大 10MB</div>
+            <div class="upload-btn">从相册选择</div>
+          </div>
+          <div class="photo-grid" id="photoGrid-female"></div>
+        </div>
+      </div>
+
+      <!-- 合照上传卡片（情侣模式专属，非必要选项） -->
+      <div class="couple-upload-card" id="coupleUploadCard">
+        <div class="couple-upload-header">
+          <div class="couple-upload-left">
+            <div class="role-icon couple">👫</div>
+            <div>
+              <div class="couple-upload-title">合照上传</div>
+              <div class="couple-upload-sub">上传双人正面合影效果更佳</div>
+            </div>
+          </div>
+          <div class="couple-upload-optional">非必要</div>
+        </div>
+        <div class="couple-upload-body">
+          <div class="upload-drop" id="drop-couple">
+            <div class="upload-icon-wrap">📷</div>
+            <div class="upload-label">点击上传合照</div>
+            <div class="upload-sub">支持 JPG/PNG，最大 10MB</div>
+            <div class="upload-btn">从相册选择</div>
+          </div>
+          <div class="photo-grid" id="photoGrid-couple"></div>
+          <div class="couple-upload-tip">
+            <span class="couple-upload-tip-icon">💡</span>
+            <span>上传双人正面合影可提升AI融合效果，不上传也可生成</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 质量检测 -->
+    <div class="recognition-card">
+      <div class="recog-title">✨ AI 质量检测 · 已通过</div>
+      <div class="recog-items">
+        <div class="recog-item good">
+          <div class="recog-status pass">✓</div>
+          <div>
+            <div class="recog-text">人脸检测通过</div>
+            <div class="recog-desc">检测到 2 张人脸，清晰可用</div>
+          </div>
+        </div>
+        <div class="recog-item good">
+          <div class="recog-status pass">✓</div>
+          <div>
+            <div class="recog-text">光线质量良好</div>
+            <div class="recog-desc">照片亮度适中，适合AI生成</div>
+          </div>
+        </div>
+        <div class="recog-item warn">
+          <div class="recog-status warn">!</div>
+          <div>
+            <div class="recog-text">建议上传合影</div>
+            <div class="recog-desc">已有双人正脸照可提升融合效果</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 提示 -->
+    <div class="tips-card">
+      <div class="tips-header"><div class="tips-title">💡 上传小贴士</div></div>
+      <div class="tips-list">
+        <div class="tip-item"><span class="tip-dot"></span>上传双人正面合影效果最佳</div>
+        <div class="tip-item"><span class="tip-dot"></span>避免佩戴墨镜或口罩的照片</div>
+        <div class="tip-item"><span class="tip-dot"></span>光线均匀、表情自然的照片更易生成高质量结果</div>
+        <div class="tip-item"><span class="tip-dot"></span>AI会在30秒内完成生成，请耐心等待</div>
+      </div>
+    </div>
+    <div style="height:16px"></div>
+  </div>
+
+  <div class="bottom-bar">
+    <div class="bottom-info">
+      <div class="bottom-info-text">今日剩余 <span>4 / 4</span> 次免费生成</div>
+    </div>
+    <button class="bottom-btn" id="genBtn" onclick="location.href='page-09-generating.html'">
+      开始 AI 生成
+    </button>
+  </div>
+</div>
+
+<script>
+// 页面加载时检测模式，控制合照卡片显示
+(function initCoupleUpload() {
+  var saved = sessionStorage.getItem('selectedTemplate');
+  if (saved) {
+    try {
+      var info = JSON.parse(saved);
+      if (info.mode === 'couple') {
+        document.getElementById('coupleUploadCard').classList.add('show');
+      }
+    } catch(e) {}
+  }
+})();
+</script>
+</body></html>
